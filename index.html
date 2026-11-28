@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบสต็อกยาและเวชภัณฑ์ | กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</title>
+  <meta name="application-name" content="TEMPLE MED CARE" />
+  <meta name="apple-mobile-web-app-title" content="TEMPLE MED CARE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#10b981" />
+  <title>TEMPLE MED CARE | กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</title>
 
   <!-- Google Fonts: Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -158,8 +162,8 @@
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-lg shadow-teal-200 mb-4">
           <i data-lucide="heart-pulse" class="w-8 h-8"></i>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-800">ระบบคลังยาและเวชภัณฑ์</h1>
-        <p class="text-sm text-teal-600 font-semibold mt-1">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</p>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-wide text-slate-800">TEMPLE MED CARE</h1>
+        <p class="text-sm text-teal-600 font-semibold mt-1">ระบบคลังยาและเวชภัณฑ์ กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</p>
         <p class="text-xs text-slate-500 mt-1">กรุณาลงชื่อเข้าใช้เพื่อบันทึกและตรวจสอบสต็อก</p>
       </div>
 
@@ -183,29 +187,14 @@
               class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition text-sm" />
           </div>
         </div>
-        <button type="submit"
+        <button type="submit" id="login-submit-btn"
           class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99] text-white font-semibold shadow-md shadow-teal-200 transition flex items-center justify-center gap-2">
           <i data-lucide="log-in" class="w-4 h-4"></i>
           เข้าสู่ระบบ
         </button>
       </form>
 
-      <!-- Quick Demo Login Buttons -->
-      <div class="mt-6 pt-5 border-t border-slate-100">
-        <p class="text-xs text-center text-slate-500 mb-3 font-medium">ทางลัดสำหรับทดลองใช้งาน (Quick Login)</p>
-        <div class="grid grid-cols-1 gap-2.5">
-          <button type="button" onclick="quickLogin('admin', '1234')"
-            class="w-full py-2.5 px-3 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-200 text-gold-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
-            <i data-lucide="shield-check" class="w-4 h-4 text-gold-600"></i>
-            ทดลองเข้าสู่ระบบ แอดมิน (admin / 1234)
-          </button>
-          <button type="button" onclick="quickLogin('staff', '0000')"
-            class="w-full py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
-            <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
-            ทดลองเข้าสู่ระบบ เจ้าหน้าที่ (staff / 0000)
-          </button>
-        </div>
-      </div>
+      <p id="login-sync-status" class="text-[11px] text-center text-slate-400 mt-5"></p>
     </div>
   </div>
 
@@ -220,8 +209,8 @@
             <i data-lucide="heart-pulse" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
-            <h2 class="font-bold text-white text-sm leading-tight truncate">กุฏิชีวาภิบาล</h2>
-            <p class="text-xs text-teal-50 truncate">วัดสระแก้วปทุมทอง</p>
+            <h2 class="font-bold text-white text-sm tracking-wide leading-tight truncate">TEMPLE MED CARE</h2>
+            <p class="text-[11px] text-teal-50 truncate">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</p>
           </div>
         </div>
       </div>
@@ -261,7 +250,7 @@
           <i data-lucide="heart-pulse" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h2 class="font-bold text-white text-sm leading-tight truncate">กุฏิชีวาภิบาล วัดสระแก้วฯ</h2>
+          <h2 class="font-bold text-white text-sm tracking-wide leading-tight truncate">TEMPLE MED CARE</h2>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="mobile-role-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
               โหมดแอดมิน
@@ -1416,14 +1405,25 @@ function doPost(e) {
       attemptLogin(u, p);
     });
 
-    function quickLogin(username, password) {
-      document.getElementById('login-username').value = username;
-      document.getElementById('login-password').value = password;
-      attemptLogin(username, password);
-    }
+    async function attemptLogin(username, password) {
+      const btn = document.getElementById('login-submit-btn');
+      let found = appState.users.find(u => u.username === username && u.password === password);
 
-    function attemptLogin(username, password) {
-      const found = appState.users.find(u => u.username === username && u.password === password);
+      // If not found locally (e.g. brand new device), pull latest users from Google Sheets first
+      if (!found && appState.settings && appState.settings.gsUrl) {
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = 'กำลังตรวจสอบข้อมูลล่าสุด...';
+        }
+        await syncGoogleSheets('pull', true);
+        found = appState.users.find(u => u.username === username && u.password === password);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ';
+          lucide.createIcons();
+        }
+      }
+
       if (!found) {
         showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง', 'error');
         return;
@@ -2154,7 +2154,7 @@ function doPost(e) {
       const ws = XLSX.utils.json_to_sheet(templateData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Template_รับเข้า');
-      XLSX.writeFile(wb, 'แม่แบบรับเข้าสต็อก_กุฏิชีวาภิบาล.xlsx');
+      XLSX.writeFile(wb, 'แม่แบบรับเข้าสต็อก_TEMPLE_MED_CARE.xlsx');
       showToast('ดาวน์โหลดไฟล์แม่แบบ Excel แล้ว', 'success');
     }
 
@@ -2618,7 +2618,9 @@ function doPost(e) {
             if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
             appState.settings.lastSync = new Date().toLocaleTimeString('th-TH');
             saveState();
-            refreshActiveView();
+            if (currentUser) refreshActiveView();
+            const loginSyncEl = document.getElementById('login-sync-status');
+            if (loginSyncEl) loginSyncEl.textContent = 'เชื่อมต่อฐานข้อมูลออนไลน์พร้อมใช้งาน';
             if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets สำเร็จ', 'success');
           } else {
             if (!silent) showToast('เชื่อมต่อสำเร็จ แต่ยังไม่มีข้อมูลใน Google Sheet (ลองกดส่งข้อมูลขึ้นก่อน)', 'warning');
@@ -2667,7 +2669,7 @@ function doPost(e) {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup_stock_watsakaeo_${getTodayISO()}.json`;
+      a.download = `backup_TEMPLE_MED_CARE_${getTodayISO()}.json`;
       a.click();
       showToast('สำรองข้อมูล JSON เรียบร้อยแล้ว', 'success');
     }
@@ -2750,6 +2752,9 @@ function doPost(e) {
         if (savedSession) {
           currentUser = JSON.parse(savedSession);
           enterApp();
+        } else if (appState.settings && appState.settings.gsUrl) {
+          // Sync latest users & stock silently on login screen for new devices
+          syncGoogleSheets('pull', true);
         }
       } catch (err) {
         sessionStorage.removeItem(SESSION_KEY);
