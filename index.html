@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสต็อกยาและเวชภัณฑ์ | กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</title>
+
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (xlsx) CDN -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Toast Animation */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.25s ease-out forwards;
+    }
+
+    /* Print A4 Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 6px 8px !important;
+        font-size: 10pt !important;
+      }
+      thead {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Medication Label Print Mode */
+      body.print-labels-mode #app-shell,
+      body.print-labels-mode #login-screen,
+      body.print-labels-mode #toast-container {
+        display: none !important;
+      }
+      body.print-labels-mode #label-print-area {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 4mm !important;
+        align-content: flex-start !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .sticker-card-print {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        border: 1px solid #334155 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-teal-50 via-sky-50 to-amber-50/40 min-h-screen text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-400/20 via-sky-300/20 to-amber-200/30">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-teal-100 p-6 sm:p-8">
+      <!-- Logo & Title -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-lg shadow-teal-200 mb-4">
+          <i data-lucide="heart-pulse" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-800">ระบบคลังยาและเวชภัณฑ์</h1>
+        <p class="text-sm text-teal-600 font-semibold mt-1">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</p>
+        <p class="text-xs text-slate-500 mt-1">กรุณาลงชื่อเข้าใช้เพื่อบันทึกและตรวจสอบสต็อก</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="text" id="login-username" required autocomplete="username"
+              placeholder="กรอกชื่อผู้ใช้งาน"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="password" id="login-password" required autocomplete="current-password"
+              placeholder="กรอกรหัสผ่าน"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition text-sm" />
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99] text-white font-semibold shadow-md shadow-teal-200 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <!-- Quick Demo Login Buttons -->
+      <div class="mt-6 pt-5 border-t border-slate-100">
+        <p class="text-xs text-center text-slate-500 mb-3 font-medium">ทางลัดสำหรับทดลองใช้งาน (Quick Login)</p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" onclick="quickLogin('admin', '1234')"
+            class="w-full py-2.5 px-3 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-200 text-gold-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-gold-600"></i>
+            ทดลองเข้าสู่ระบบ แอดมิน (admin / 1234)
+          </button>
+          <button type="button" onclick="quickLogin('staff', '0000')"
+            class="w-full py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
+            ทดลองเข้าสู่ระบบ เจ้าหน้าที่ (staff / 0000)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="no-print hidden lg:flex lg:flex-col w-64 bg-white border-r border-teal-100 shadow-sm fixed inset-y-0 left-0 z-30">
+      <div class="p-5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-bold text-white text-sm leading-tight truncate">กุฏิชีวาภิบาล</h2>
+            <p class="text-xs text-teal-50 truncate">วัดสระแก้วปทุมทอง</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Profile Card in Sidebar -->
+      <div class="p-4 border-b border-slate-100 bg-slate-50/60">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
+            ผ
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-sm font-semibold text-slate-800 truncate">ผู้ดูแลระบบ</p>
+            <span id="sidebar-role-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-700 mt-0.5">
+              <i data-lucide="crown" class="w-3 h-3"></i> โหมดแอดมิน
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-100">
+        <button onclick="logout()"
+          class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          ออกจากระบบ
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Header -->
+    <header class="no-print lg:hidden sticky top-0 z-30 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-md px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur text-white flex items-center justify-center shrink-0">
+          <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="font-bold text-white text-sm leading-tight truncate">กุฏิชีวาภิบาล วัดสระแก้วฯ</h2>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="mobile-role-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
+              โหมดแอดมิน
+            </span>
+            <span id="mobile-user-name" class="text-[11px] text-teal-50 truncate">ผู้ดูแลระบบ</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="syncGoogleSheets('pull')" title="ซิงค์ข้อมูล"
+          class="p-2 rounded-xl text-white hover:bg-white/20 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="logout()" title="ออกจากระบบ"
+          class="p-2 rounded-xl text-white hover:bg-white/20 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:ml-64 pb-24 lg:pb-8 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- Top Status Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">แดชบอร์ดภาพรวมคลังสต็อก</h1>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                เชื่อมต่อ Google Sheets แล้ว
+              </span>
+              <span id="last-sync-text" class="text-xs text-slate-400"></span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-dash-add-item" onclick="openItemModal()" class="hidden flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-semibold shadow-md shadow-indigo-200 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> + เพิ่มรายการใหม่
+            </button>
+            <button onclick="openReceiveModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> + รับเข้า
+            </button>
+            <button onclick="openDispenseModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i> - จ่ายออก
+            </button>
+            <button onclick="syncGoogleSheets('pull')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-semibold transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> <span class="hidden sm:inline">ซิงค์ข้อมูล</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-sky-100 border-t-4 border-t-sky-400 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm text-slate-600 font-semibold">รายการทั้งหมด</span>
+              <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center">
+                <i data-lucide="package" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p id="kpi-total-items" class="text-2xl sm:text-3xl font-bold text-sky-600">0</p>
+            <p class="text-xs text-slate-400 mt-1">ยา / เวชภัณฑ์ / ครุภัณฑ์</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-100 border-t-4 border-t-emerald-400 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm text-slate-600 font-semibold">ยอดคงเหลือรวม</span>
+              <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p id="kpi-total-qty" class="text-2xl sm:text-3xl font-bold text-emerald-600">0</p>
+            <p class="text-xs text-slate-400 mt-1">หน่วยนับรวมทุกหมวด</p>
+          </div>
+
+          <div onclick="jumpToFilteredInventory('low')" class="cursor-pointer bg-white hover:shadow-md p-4 sm:p-5 rounded-2xl border border-amber-100 border-t-4 border-t-amber-400 shadow-sm transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm text-slate-600 font-semibold">ใกล้หมดสต็อก</span>
+              <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p id="kpi-low-stock" class="text-2xl sm:text-3xl font-bold text-amber-500">0</p>
+            <p class="text-xs text-amber-600 font-medium mt-1">แตะเพื่อดูรายการ &rarr;</p>
+          </div>
+
+          <div onclick="jumpToFilteredInventory('expiring')" class="cursor-pointer bg-white hover:shadow-md p-4 sm:p-5 rounded-2xl border border-rose-100 border-t-4 border-t-rose-400 shadow-sm transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm text-slate-600 font-semibold">ใกล้หมดอายุ / หมดอายุ</span>
+              <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p id="kpi-expiring" class="text-2xl sm:text-3xl font-bold text-rose-500">0</p>
+            <p class="text-xs text-rose-600 font-medium mt-1">ภายใน 90 วัน &rarr;</p>
+          </div>
+        </div>
+
+        <!-- Alert Banner -->
+        <div id="dashboard-alerts" class="hidden space-y-2.5"></div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-base">ปริมาณรับเข้า vs จ่ายออก</h3>
+                <p class="text-xs text-slate-500">เปรียบเทียบแยกตามหมวดหมู่ (หน่วยรวม)</p>
+              </div>
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-brand-600"></i>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-in-out"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-base">สัดส่วนรายการแยกตามหมวดหมู่</h3>
+                <p class="text-xs text-slate-500">จำนวนรายการในคลังปัจจุบัน</p>
+              </div>
+              <i data-lucide="pie-chart" class="w-5 h-5 text-gold-600"></i>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="chart-category"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: INVENTORY ==================== -->
+      <section id="view-inventory" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">คลังสต็อก & Stock Card</h1>
+            <p class="text-xs sm:text-sm text-slate-500">จัดการยอดรับเข้า-จ่ายออก รองรับหลายล็อตและแนะนำจ่ายตามวันหมดอายุก่อน (FEFO)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-add-item" onclick="openItemModal()"
+              class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-semibold shadow-md shadow-indigo-200 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> + เพิ่มรายการใหม่
+            </button>
+            <button onclick="openReceiveModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i> + รับเข้า
+            </button>
+            <button onclick="openDispenseModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="arrow-up-from-line" class="w-4 h-4"></i> - จ่ายออก
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+          <!-- Category Tabs -->
+          <div class="flex flex-wrap gap-2" id="category-tabs">
+            <button onclick="setInvCategory('ทั้งหมด')" data-cat="ทั้งหมด" class="cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">ทั้งหมด</button>
+            <button onclick="setInvCategory('ยา')" data-cat="ยา" class="cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">ยา</button>
+            <button onclick="setInvCategory('เวชภัณฑ์มิใช่ยา')" data-cat="เวชภัณฑ์มิใช่ยา" class="cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">เวชภัณฑ์มิใช่ยา</button>
+            <button onclick="setInvCategory('ครุภัณฑ์')" data-cat="ครุภัณฑ์" class="cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">ครุภัณฑ์</button>
+          </div>
+
+          <!-- Search & Status Filter -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="inv-search" oninput="renderInventory()" placeholder="ค้นหาชื่อยา, เวชภัณฑ์, รหัสครุภัณฑ์..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm" />
+            </div>
+            <div>
+              <select id="inv-status-filter" onchange="renderInventory()"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-brand-500 outline-none text-sm bg-white">
+                <option value="all">สถานะทั้งหมด</option>
+                <option value="normal">ปกติ</option>
+                <option value="low">ใกล้หมดสต็อก (Low Stock)</option>
+                <option value="expiring">ใกล้หมดอายุ (ภายใน 90 วัน)</option>
+                <option value="expired">หมดอายุแล้ว</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop/Tablet Table View -->
+        <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                  <th class="py-3.5 px-4">รายการ / หมวดหมู่</th>
+                  <th class="py-3.5 px-4 text-right">คงเหลือ</th>
+                  <th class="py-3.5 px-4">วันหมดอายุใกล้สุด / สถานะครุภัณฑ์</th>
+                  <th class="py-3.5 px-4">สถานะสต็อก</th>
+                  <th class="py-3.5 px-4 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Card List View -->
+        <div id="inv-card-list" class="md:hidden space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 3: MEDICATION LABELS (พิมพ์ฉลากยา) ==================== -->
+      <section id="view-labels" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">สร้างและพิมพ์สติ๊กเกอร์ฉลากยา</h1>
+            <p class="text-xs sm:text-sm text-slate-500">เลือกยาจากคลัง แก้ไขวิธีกินยา สรรพคุณ และวันหมดอายุได้ตามต้องการ พร้อมพิมพ์ลงกระดาษสติ๊กเกอร์</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="printLabels('single')"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์ฉลากนี้ทันที
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Label Editor Form -->
+          <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-4 h-4 text-brand-600"></i>
+                กรอก / แก้ไขข้อมูลบนฉลากยา
+              </h3>
+              <button type="button" onclick="saveLabelDefaultsToItem()"
+                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition flex items-center gap-1">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> บันทึกเป็นค่าเริ่มต้นของยานี้
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกยาจากคลัง</label>
+                <select id="lbl-item-select" onchange="onLabelItemSelect()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อตเพื่อดึงวันหมดอายุ</label>
+                <select id="lbl-lot-select" onchange="onLabelLotSelect()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อยา (แสดงบนฉลาก) *</label>
+                <input type="text" id="lbl-drug-name" oninput="updateLabelPreview()" placeholder="เช่น PARACETAMOL 500 mg"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้รับยา / พระอาพาธ (เว้นว่างได้)</label>
+                <input type="text" id="lbl-patient-name" oninput="updateLabelPreview()" placeholder="เช่น พระ..."
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สรรพคุณ (สั้นๆ) *</label>
+              <input type="text" id="lbl-indication" oninput="updateLabelPreview()" placeholder="เช่น บรรเทาปวด ลดไข้"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีกินยา / วิธีใช้ *</label>
+              <textarea id="lbl-usage" rows="3" oninput="updateLabelPreview()" placeholder="เช่น รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชั่วโมง เมื่อมีอาการปวดหรือมีไข้"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
+                <input type="text" id="lbl-exp" oninput="updateLabelPreview()" placeholder="เช่น 30/11/2570"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">คำเตือนสั้นๆ (ถ้ามี)</label>
+                <input type="text" id="lbl-warning" oninput="updateLabelPreview()" placeholder="เช่น ยานี้ทำให้ง่วงซึม / ยาใช้ภายนอก"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <!-- Print Size & Copies -->
+            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดสติ๊กเกอร์</label>
+                <select id="lbl-size" onchange="updateLabelPreview()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                  <option value="8x5">8 x 5 ซม. (มาตรฐานซองยา)</option>
+                  <option value="7x4">7 x 4 ซม. (ขนาดกลาง)</option>
+                  <option value="6x3.5">6 x 3.5 ซม. (ขนาดเล็ก)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนดวงที่พิมพ์</label>
+                <input type="number" id="lbl-copies" min="1" max="24" value="1"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="addLabelToQueue()"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-square" class="w-4 h-4"></i> เพิ่มลงคิวพิมพ์รวมแผ่น
+              </button>
+              <button type="button" onclick="printLabels('single')"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์ฉลากนี้ทันที
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Sticker Preview & Print Queue -->
+          <div class="lg:col-span-6 space-y-5">
+            <!-- Live Preview Card -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="eye" class="w-4 h-4 text-brand-600"></i>
+                  ตัวอย่างสติ๊กเกอร์ฉลากยา (Preview)
+                </h3>
+                <span id="lbl-size-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">8 x 5 ซม.</span>
+              </div>
+              <div class="bg-slate-100/80 p-6 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center overflow-x-auto">
+                <div id="lbl-live-preview"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 text-center">รองรับทั้งเครื่องพิมพ์สติ๊กเกอร์ความร้อน (Thermal) และกระดาษสติ๊กเกอร์ A4 ทั่วไป</p>
+            </div>
+
+            <!-- Print Queue Card -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm">คิวพิมพ์รวมแผ่น (<span id="lbl-queue-count">0</span> ดวง)</h3>
+                  <p class="text-xs text-slate-500">เพิ่มยาหลายตัวเพื่อสั่งพิมพ์ลงกระดาษ A4 แผ่นเดียวกันได้</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="clearLabelQueue()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">ล้างคิว</button>
+                  <button onclick="printLabels('queue')" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ทั้งหมดในคิว
+                  </button>
+                </div>
+              </div>
+              <div id="lbl-queue-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl max-h-56 overflow-y-auto">
+                <div class="p-4 text-center text-xs text-slate-400">ยังไม่มีรายการในคิวพิมพ์ (กด "เพิ่มลงคิวพิมพ์รวมแผ่น" หรือกด "พิมพ์ฉลากนี้ทันที" ได้เลย)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: EXCEL IMPORT (ADMIN ONLY) ==================== -->
+      <section id="view-import" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">นำเข้าข้อมูลรับเข้าจาก Excel</h1>
+            <p class="text-xs sm:text-sm text-slate-500">รองรับไฟล์ .xlsx, .xls และ .csv สำหรับรับเข้าสต็อกทีละหลายรายการ (เฉพาะแอดมิน)</p>
+          </div>
+          <button onclick="downloadExcelTemplate()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-sm font-semibold transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            ดาวน์โหลดไฟล์แม่แบบ (.xlsx)
+          </button>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="bg-white p-6 rounded-2xl border-2 border-dashed border-brand-200 hover:border-brand-400 transition text-center">
+          <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-semibold text-slate-800 mb-1">เลือกไฟล์ Excel หรือ CSV ที่ต้องการนำเข้า</h3>
+          <p class="text-xs text-slate-500 mb-4">คอลัมน์มาตรฐาน: หมวดหมู่, ชื่อรายการ, หน่วยนับ, แหล่งที่มา, จำนวนรับเข้า, Lot, Exp (YYYY-MM-DD), ขั้นต่ำ, หมายเหตุ</p>
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
+          <label for="excel-file-input"
+            class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="upload" class="w-4 h-4"></i> เลือกไฟล์จากเครื่อง
+          </label>
+        </div>
+
+        <!-- Preview Table -->
+        <div id="import-preview-box" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-800">ตรวจสอบข้อมูลก่อนบันทึก (<span id="import-count">0</span> รายการ)</h3>
+              <p class="text-xs text-slate-500">หากชื่อรายการตรงกับที่มีอยู่แล้ว ระบบจะบวกยอดเข้าล็อตใหม่ให้อัตโนมัติ</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="cancelExcelImport()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">ยกเลิก</button>
+              <button onclick="confirmExcelImport()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">ยืนยันรับเข้าคลัง</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                  <th class="py-2.5 px-3">หมวดหมู่</th>
+                  <th class="py-2.5 px-3">ชื่อรายการ</th>
+                  <th class="py-2.5 px-3 text-right">จำนวนรับ</th>
+                  <th class="py-2.5 px-3">หน่วย</th>
+                  <th class="py-2.5 px-3">Lot</th>
+                  <th class="py-2.5 px-3">Exp</th>
+                  <th class="py-2.5 px-3">แหล่งที่มา</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: REPORTS & PRINT ==================== -->
+      <section id="view-reports" class="hidden space-y-5">
+        <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">รายงานและส่งออกเอกสาร</h1>
+            <p class="text-xs sm:text-sm text-slate-500">ส่งออกไฟล์ Excel หรือพิมพ์รายงานขนาด A4 พร้อมช่องลงชื่อ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportReportExcel()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+            </button>
+            <button onclick="window.print()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์รายงาน (A4)
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Controls -->
+        <div class="no-print bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 mb-1">ประเภทรายงาน</label>
+            <select id="report-type" onchange="renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+              <option value="summary">1. รายงานสรุปยอดคงเหลือทั้งหมด</option>
+              <option value="transactions">2. รายงานประวัติรับเข้า-จ่ายออก (Stock Card)</option>
+              <option value="alerts">3. รายงานยาใกล้หมดอายุและใกล้หมดสต็อก</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">หมวดหมู่</label>
+            <select id="report-category" onchange="renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+              <option value="ทั้งหมด">ทั้งหมด</option>
+              <option value="ยา">ยา</option>
+              <option value="เวชภัณฑ์มิใช่ยา">เวชภัณฑ์มิใช่ยา</option>
+              <option value="ครุภัณฑ์">ครุภัณฑ์</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ตั้งแต่ (สำหรับประวัติ)</label>
+            <input type="date" id="report-date-from" onchange="renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+        </div>
+
+        <!-- Printable Report Container -->
+        <div class="print-container bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <!-- Print Header -->
+          <div class="text-center border-b border-slate-200 pb-4 mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">รายงานคลังยา เวชภัณฑ์ และครุภัณฑ์ กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</h2>
+            <p id="report-subtitle" class="text-sm font-medium text-brand-700 mt-1">รายงานสรุปยอดคงเหลือทั้งหมด</p>
+            <p id="report-meta" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead id="report-thead" class="bg-slate-50 text-xs font-semibold text-slate-700"></thead>
+              <tbody id="report-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Print Signature Block -->
+          <div class="hidden print-only mt-12 pt-6 grid grid-cols-2 gap-8 text-center text-sm">
+            <div>
+              <p class="mb-10">ลงชื่อ ........................................................ ผู้จัดทำรายงาน</p>
+              <p>( ........................................................ )</p>
+              <p class="text-xs text-slate-500 mt-1">วันที่ ........ / ........ / ............</p>
+            </div>
+            <div>
+              <p class="mb-10">ลงชื่อ ........................................................ ผู้ตรวจสอบ</p>
+              <p>( ........................................................ )</p>
+              <p class="text-xs text-slate-500 mt-1">วันที่ ........ / ........ / ............</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: ADMIN SETTINGS & GOOGLE SHEETS ==================== -->
+      <section id="view-settings" class="hidden space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800">ตั้งค่าแอดมิน & เชื่อมต่อ Google Sheets</h1>
+          <p class="text-xs sm:text-sm text-slate-500">เชื่อมต่อฐานข้อมูลกลางเพื่อให้มือถือ แท็บเล็ต และคอมพิวเตอร์เห็นข้อมูลตรงกันแบบเรียลไทม์</p>
+        </div>
+
+        <!-- Google Sheets Connection Card -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="cloud" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800">การเชื่อมต่อ Google Sheets (Web App URL)</h3>
+                <p class="text-xs text-slate-500">ระบบฝัง URL ของกุฏิชีวาภิบาล วัดสระแก้วปทุมทองไว้เรียบร้อยแล้ว</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <a href="https://docs.google.com/spreadsheets/d/1mMLBI8SLtjzL4abCrdxCDPfVC3oFV_sPKytoSrztQY4/edit" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดดูไฟล์ Google Sheet
+              </a>
+              <button onclick="openGasCodeModal()"
+                class="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition">
+                ดูโค้ด Apps Script
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="gs-url-input" placeholder="https://script.google.com/macros/s/xxxxx/exec"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 outline-none text-sm" />
+            <button onclick="saveGsUrl()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+              บันทึก URL
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="syncGoogleSheets('pull')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i> ดึงข้อมูลจาก Sheets
+            </button>
+            <button onclick="syncGoogleSheets('push')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i> ส่งข้อมูลปัจจุบันขึ้น Sheets
+            </button>
+          </div>
+        </div>
+
+        <!-- User Management Card -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800">จัดการบัญชีผู้ใช้งาน</h3>
+              <p class="text-xs text-slate-500">เพิ่ม/ลบ ผู้ใช้งาน หรือกำหนดสิทธิ์ แอดมิน และ เจ้าหน้าที่</p>
+            </div>
+          </div>
+
+          <!-- Add User Form -->
+          <form id="add-user-form" onsubmit="handleAddUser(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3.5 rounded-xl">
+            <input type="text" id="new-user-username" required placeholder="Username" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
+            <input type="text" id="new-user-password" required placeholder="รหัสผ่าน" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
+            <input type="text" id="new-user-name" required placeholder="ชื่อที่แสดง (ผู้บันทึก)" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
+            <select id="new-user-role" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none">
+              <option value="staff">เจ้าหน้าที่ (Staff)</option>
+              <option value="admin">แอดมิน (Admin)</option>
+            </select>
+            <button type="submit" class="py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+              + เพิ่มผู้ใช้
+            </button>
+          </form>
+
+          <!-- User List -->
+          <div id="user-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
+        </div>
+
+        <!-- Backup & Reset Card -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-800">สำรองข้อมูลและรีเซ็ตระบบ</h3>
+            <p class="text-xs text-slate-500">ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อเก็บสำรอง หรือกู้คืนข้อมูลจากไฟล์เดิม</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+              <i data-lucide="download" class="w-4 h-4"></i> สำรองข้อมูล (Export JSON)
+            </button>
+            <input type="file" id="json-restore-input" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+            <label for="json-restore-input" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-sm font-semibold transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> กู้คืนข้อมูล (Import JSON)
+            </label>
+            <button onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-sm font-semibold transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตเป็นข้อมูลตั้งต้น
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.04)]"></nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Receive Stock (+ รับเข้า) -->
+  <div id="modal-receive" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-brand-50/50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="arrow-down-to-line" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base sm:text-lg">รับเข้าสต็อก (Receive Stock)</h3>
+        </div>
+        <button onclick="closeModal('modal-receive')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-receive" onsubmit="submitReceive(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกรายการ *</label>
+          <select id="rec-item-id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนที่รับเข้า *</label>
+            <input type="number" id="rec-qty" min="1" required placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับเข้า *</label>
+            <input type="date" id="rec-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">เลขล็อต (Lot No.)</label>
+            <input type="text" id="rec-lot" placeholder="เช่น LOT-6911" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
+            <input type="date" id="rec-exp" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">แหล่งที่มา *</label>
+            <input type="text" id="rec-source" required value="ห้องยา PCU" placeholder="เช่น ห้องยา PCU, ผู้บริจาค" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก *</label>
+            <input type="text" id="rec-recorder" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
+          <input type="text" id="rec-note" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('modal-receive')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">บันทึกรับเข้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Dispense Stock (- จ่ายออก FEFO) -->
+  <div id="modal-dispense" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+            <i data-lucide="arrow-up-from-line" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-800 text-base sm:text-lg">จ่ายออกสต็อก (FEFO)</h3>
+            <p class="text-[11px] text-amber-700">ระบบแนะนำล็อตที่หมดอายุเร็วที่สุดก่อนอัตโนมัติ</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-dispense')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-dispense" onsubmit="submitDispense(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกรายการ *</label>
+          <select id="disp-item-id" required onchange="populateDispenseLots()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-amber-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อตที่จะจ่าย (เรียงตามวันหมดอายุก่อน - FEFO) *</label>
+          <select id="disp-lot-id" required class="w-full px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm outline-none focus:border-amber-500"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนที่จ่ายออก *</label>
+            <input type="number" id="disp-qty" min="1" required placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่จ่ายออก *</label>
+            <input type="date" id="disp-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้รับ / วัตถุประสงค์ *</label>
+            <input type="text" id="disp-target" required value="พระอาพาธ" placeholder="เช่น พระอาพาธ, ทำแผล" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก *</label>
+            <input type="text" id="disp-recorder" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
+          <input type="text" id="disp-note" placeholder="ระบุเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('modal-dispense')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">ยืนยันจ่ายออก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Stock Card History -->
+  <div id="modal-stockcard" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="sc-title" class="font-bold text-slate-800 text-base sm:text-lg">Stock Card</h3>
+          <p id="sc-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('modal-stockcard')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Active Lots Breakdown -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase mb-2">ล็อตคงเหลือในคลัง (Active Lots)</h4>
+          <div id="sc-lots" class="flex flex-wrap gap-2"></div>
+        </div>
+        <!-- History Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th class="py-2.5 px-3">วันที่</th>
+                <th class="py-2.5 px-3">รายการ / แหล่งที่มา</th>
+                <th class="py-2.5 px-3 text-right text-brand-700">รับเข้า</th>
+                <th class="py-2.5 px-3 text-right text-amber-700">จ่ายออก</th>
+                <th class="py-2.5 px-3 text-right">คงเหลือ</th>
+                <th class="py-2.5 px-3">Lot / Exp</th>
+                <th class="py-2.5 px-3">ผู้บันทึก</th>
+                <th class="py-2.5 px-3">หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="sc-history-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Item (Admin Only) -->
+  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gold-50/60">
+        <h3 id="item-modal-title" class="font-bold text-slate-800 text-base sm:text-lg">เพิ่มรายการใหม่</h3>
+        <button onclick="closeModal('modal-item')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-item" onsubmit="submitItemForm(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="item-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่ *</label>
+          <select id="item-category" onchange="toggleAssetFields()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+            <option value="ยา">ยา</option>
+            <option value="เวชภัณฑ์มิใช่ยา">เวชภัณฑ์มิใช่ยา</option>
+            <option value="ครุภัณฑ์">ครุภัณฑ์</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรายการ *</label>
+          <input type="text" id="item-name" required placeholder="เช่น PARACETAMOL 500 mg" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ *</label>
+            <input type="text" id="item-unit" required placeholder="เช่น เม็ด, ขวด, หลอด, เครื่อง" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">จุดแจ้งเตือนใกล้หมด (Min Stock)</label>
+            <input type="number" id="item-min" min="0" value="2" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <!-- Asset Specific Fields -->
+        <div id="asset-fields" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสครุภัณฑ์</label>
+            <input type="text" id="item-asset-code" placeholder="เช่น EQ-003" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะครุภัณฑ์</label>
+            <select id="item-asset-status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none">
+              <option value="ปกติ">ปกติ</option>
+              <option value="ชำรุด">ชำรุด</option>
+              <option value="ส่งซ่อม">ส่งซ่อม</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
+          <input type="text" id="item-note" placeholder="รายละเอียดเพิ่มเติม" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+        </div>
+
+        <!-- Optional Initial Stock (Only shown when adding a new item) -->
+        <div id="new-item-initial-stock" class="space-y-3 bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100">
+          <p class="text-xs font-bold text-indigo-700 flex items-center gap-1.5">
+            <i data-lucide="package-plus" class="w-4 h-4"></i> ยอดรับเข้าตั้งต้น (กรอกพร้อมกันได้เลย หรือเว้นว่างไว้ก่อนก็ได้)
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนรับเข้าตั้งต้น</label>
+              <input type="number" id="item-init-qty" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">แหล่งที่มา</label>
+              <input type="text" id="item-init-source" value="ห้องยา PCU" placeholder="เช่น ห้องยา PCU" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">เลขล็อต (Lot No.)</label>
+              <input type="text" id="item-init-lot" placeholder="เช่น LOT-6911" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
+              <input type="date" id="item-init-exp" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('modal-item')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-semibold shadow-sm transition">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirm Dialog -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="font-bold text-slate-800 text-lg">ยืนยันการทำรายการ</h3>
+        <p id="confirm-message" class="text-sm text-slate-500 mt-1">คุณต้องการดำเนินการต่อใช่หรือไม่?</p>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Google Apps Script Sample Code -->
+  <div id="modal-gas" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800">โค้ด Google Apps Script สำหรับเชื่อมต่อ Google Sheets</h3>
+        <button onclick="closeModal('modal-gas')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm">
+        <p class="text-slate-600">1. สร้าง Google Sheet ใหม่ &rarr; ไปที่เมนู <b>ส่วนขยาย (Extensions) &rarr; Apps Script</b><br>
+        2. วางโค้ดด้านล่างนี้ &rarr; กด <b>ทำให้ใช้งานได้ (Deploy) &rarr; การทำให้ใช้งานได้รายการใหม่ &rarr; เว็บแอป</b> (ตั้งค่าผู้มีสิทธิ์เข้าถึงเป็น <b>ทุกคน / Anyone</b>) แล้วนำ URL มาวางในหน้าตั้งค่า</p>
+        <textarea id="gas-code-text" readonly rows="12" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs outline-none">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('DB_JSON') || ss.insertSheet('DB_JSON');
+  const data = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(data || '{}').setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('DB_JSON') || ss.insertSheet('DB_JSON');
+  const payload = e.postData.contents;
+  sheet.getRange('A1').setValue(payload);
+  sheet.getRange('A2').setValue('Last Updated: ' + new Date().toLocaleString('th-TH'));
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="copyGasCode()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition">คัดลอกโค้ด</button>
+          <button onclick="closeModal('modal-gas')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-20 lg:bottom-6 right-4 z-[60] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Dedicated Hidden Print Area for Medication Labels -->
+  <div id="label-print-area" class="hidden"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'watsakaeo_stock_app_v1';
+    const SESSION_KEY = 'watsakaeo_session_v1';
+    const EXPIRY_WARN_DAYS = 90;
+
+    // Embedded Google Sheets Web App URL (กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง)
+    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbyk7nDToc5E3Q36ch3vJnk-kw1QkblZVaHsqBn-qhPcUwGafkGkJTduABd1uNZnnLDaBw/exec';
+
+    let appState = null;
+    let currentUser = null;
+    let currentTab = 'dashboard';
+    let invCategoryFilter = 'ทั้งหมด';
+    let pendingImportRows = [];
+    let labelQueue = [];
+    let chartInOut = null;
+    let chartCategory = null;
+
+    // Default Thai Medication Label Templates (Editable by user)
+    const DEFAULT_DRUG_LABELS = {
+      '0.1% T.A. CREAM': { indication: 'ลดอาการผื่นคัน ผิวหนังอักเสบ', usage: 'ทาบางๆ บริเวณที่เป็น วันละ 2-3 ครั้ง', warning: 'ยาใช้ภายนอก ห้ามรับประทาน' },
+      '70% ALCOHOL': { indication: 'ฆ่าเชื้อทำความสะอาดรอบแผล', usage: 'ใช้สำลีชุบเช็ดทำความสะอาดบริเวณรอบแผล', warning: 'ยาใช้ภายนอก ระวังเข้าตา' },
+      'ANALGESIC BALM': { indication: 'บรรเทาปวดเมื่อยกล้ามเนื้อ', usage: 'ทาถูนวดเบาๆ บริเวณที่ปวด วันละ 2-3 ครั้ง', warning: 'ยาใช้ภายนอก ห้ามทาแผลเปิด' },
+      'Alum milk (Belcid)': { indication: 'ลดกรด บรรเทาปวดท้อง ท้องอืด', usage: 'เขย่าขวด รับประทานครั้งละ 1-2 ช้อนโต๊ะ หลังอาหาร 1 ชม. และก่อนนอน', warning: 'เขย่าขวดก่อนรับประทาน' },
+      'BROMHEXINE': { indication: 'ละลายเสมหะ บรรเทาอาการไอมีเสมหะ', usage: 'รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร', warning: 'ดื่มน้ำตามมากๆ' },
+      'BUSCOPAN': { indication: 'บรรเทาปวดเกร็งช่องท้อง', usage: 'รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง เมื่อมีอาการปวดท้อง', warning: 'หากปวดรุนแรงควรพบแพทย์' },
+      'CALAMINE LOTION': { indication: 'บรรเทาอาการผื่นคัน ลมพิษ', usage: 'เขย่าขวด ทาบริเวณที่คัน วันละ 3-4 ครั้ง', warning: 'ยาใช้ภายนอก เขย่าขวดก่อนใช้' },
+      'CPM': { indication: 'ลดน้ำมูก บรรเทาอาการแพ้ ผื่นคัน', usage: 'รับประทานครั้งละ 1 เม็ด ทุก 6 ชั่วโมง เมื่อมีอาการ', warning: 'ยานี้ทำให้ง่วงซึม' },
+      'DIMENHYDRINATE': { indication: 'บรรเทาอาการวิงเวียนศีรษะ คลื่นไส้', usage: 'รับประทานครั้งละ 1 เม็ด ทุก 6-8 ชั่วโมง เมื่อมีอาการ', warning: 'ยานี้ทำให้ง่วงซึม' },
+      'DOMPERIDONE': { indication: 'บรรเทาคลื่นไส้ อาเจียน แน่นท้อง', usage: 'รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง ก่อนอาหาร 15-30 นาที', warning: 'รับประทานก่อนอาหาร' },
+      'HYDROXYZINE': { indication: 'บรรเทาอาการแพ้ ผื่นคัน ลมพิษ', usage: 'รับประทานครั้งละ 1 เม็ด วันละ 1-3 ครั้ง หรือก่อนนอน', warning: 'ยานี้ทำให้ง่วงซึมมาก' },
+      'NORMAL SALINE': { indication: 'น้ำเกลือปราศจากเชื้อ ล้างแผล', usage: 'ใช้ชะล้างทำความสะอาดแผลตามต้องการ', warning: 'หลังเปิดใช้ควรใช้ให้หมดภายใน 30 วัน' },
+      'O.R.S.': { indication: 'ผงเกลือแร่ ชดเชยน้ำจากท้องเสีย', usage: 'ละลาย 1 ซอง ในน้ำต้มสุกเย็น 1 แก้ว จิบทีละน้อยบ่อยๆ', warning: 'ผสมแล้วควรดื่มให้หมดภายใน 24 ชม.' },
+      'PARACETAMOL': { indication: 'บรรเทาปวด ลดไข้', usage: 'รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชั่วโมง เมื่อมีอาการปวดหรือไข้', warning: 'ห้ามกินเกินวันละ 8 เม็ด' },
+      'PROVIDONE IODINE': { indication: 'ใส่แผลสด ฆ่าเชื้อโรค', usage: 'ทาหรือแต้มบริเวณแผล วันละ 1-2 ครั้ง', warning: 'ยาใช้ภายนอก ห้ามรับประทาน' },
+      'UNESON ENEMA': { indication: 'ยาสวนทวาร บรรเทาอาการท้องผูก', usage: 'สวนเข้าทางทวารหนัก กลั้นไว้ประมาณ 5-15 นาที จึงถ่ายอุจจาระ', warning: 'ใช้สวนทวาร ห้ามรับประทาน' },
+      'ยาแก้ไอมะแว้ง': { indication: 'บรรเทาอาการไอ ขับเสมหะ ชุ่มคอ', usage: 'อมครั้งละ 2-3 เม็ด เมื่อมีอาการไอ', warning: '' },
+      'แคปซูลมะขามแขก': { indication: 'ยาระบาย บรรเทาอาการท้องผูก', usage: 'รับประทานครั้งละ 2 แคปซูล ก่อนนอน เมื่อมีอาการท้องผูก', warning: 'ไม่ควรใช้ติดต่อกันเป็นเวลานาน' },
+      'แอมโมเนีย': { indication: 'แก้วิงเวียน หน้ามืด เป็นลม', usage: 'ชุบสำลีสูดดมเมื่อมีอาการวิงเวียน หน้ามืด', warning: 'ยาใช้ภายนอก ห้ามรับประทาน' }
+    };
+
+    // ==================== INITIAL DATA (23 ITEMS) ====================
+    function buildInitialState() {
+      const initDate = '2026-10-01';
+      const items = [
+        { id: 'item-01', category: 'ยา', name: '0.1% T.A. CREAM', unit: 'หลอด', minStock: 2, note: '', lots: [{ id: 'lot-01-1', lotNo: 'PCU-01', exp: '2027-03-28', qty: 5, source: 'ห้องยา PCU' }] },
+        { id: 'item-02', category: 'ยา', name: '70% ALCOHOL', unit: 'ขวด', minStock: 2, note: '', lots: [
+          { id: 'lot-02-1', lotNo: 'PCU-02A', exp: '2027-04-04', qty: 2, source: 'ห้องยา PCU' },
+          { id: 'lot-02-2', lotNo: 'PCU-02B', exp: '2030-01-16', qty: 2, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-03', category: 'ยา', name: 'ANALGESIC BALM', unit: 'หลอด/ตลับ', minStock: 2, note: '', lots: [{ id: 'lot-03-1', lotNo: 'PCU-03', exp: '2028-08-12', qty: 5, source: 'ห้องยา PCU' }] },
+        { id: 'item-04', category: 'ยา', name: 'Alum milk (Belcid)', unit: 'ขวด', minStock: 1, note: 'Belcid', lots: [{ id: 'lot-04-1', lotNo: 'PCU-04', exp: '2029-06-17', qty: 2, source: 'ห้องยา PCU' }] },
+        { id: 'item-05', category: 'ยา', name: 'BROMHEXINE', unit: 'เม็ด', minStock: 10, note: '', lots: [
+          { id: 'lot-05-1', lotNo: 'PCU-05A', exp: '2028-01-30', qty: 30, source: 'ห้องยา PCU' },
+          { id: 'lot-05-2', lotNo: 'PCU-05B', exp: '2029-02-13', qty: 20, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-06', category: 'ยา', name: 'BUSCOPAN', unit: 'เม็ด', minStock: 10, note: '', lots: [
+          { id: 'lot-06-1', lotNo: 'PCU-06A', exp: '2027-05-21', qty: 30, source: 'ห้องยา PCU' },
+          { id: 'lot-06-2', lotNo: 'PCU-06B', exp: '2029-05-27', qty: 20, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-07', category: 'ยา', name: 'CALAMINE LOTION', unit: 'ขวด', minStock: 1, note: '', lots: [{ id: 'lot-07-1', lotNo: 'PCU-07', exp: '2030-02-02', qty: 2, source: 'ห้องยา PCU' }] },
+        { id: 'item-08', category: 'ยา', name: 'CPM', unit: 'เม็ด', minStock: 20, note: 'ผู้บริจาค 1*100', lots: [
+          { id: 'lot-08-1', lotNo: 'PCU-08A', exp: '2027-09-13', qty: 20, source: 'ห้องยา PCU' },
+          { id: 'lot-08-2', lotNo: 'DON-08B', exp: '2030-06-19', qty: 100, source: 'ผู้บริจาค' }
+        ]},
+        { id: 'item-09', category: 'ยา', name: 'DIMENHYDRINATE', unit: 'เม็ด', minStock: 10, note: '', lots: [{ id: 'lot-09-1', lotNo: 'PCU-09', exp: '2028-06-27', qty: 30, source: 'ห้องยา PCU' }] },
+        { id: 'item-10', category: 'ยา', name: 'DOMPERIDONE', unit: 'เม็ด', minStock: 10, note: '', lots: [
+          { id: 'lot-10-1', lotNo: 'PCU-10A', exp: '2029-02-07', qty: 30, source: 'ห้องยา PCU' },
+          { id: 'lot-10-2', lotNo: 'PCU-10B', exp: '2031-03-13', qty: 20, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-11', category: 'ยา', name: 'HYDROXYZINE', unit: 'เม็ด', minStock: 10, note: '', lots: [{ id: 'lot-11-1', lotNo: 'PCU-11', exp: '2028-02-12', qty: 30, source: 'ห้องยา PCU' }] },
+        { id: 'item-12', category: 'ยา', name: 'NORMAL SALINE', unit: 'ขวด', minStock: 2, note: '', lots: [
+          { id: 'lot-12-1', lotNo: 'PCU-12A', exp: '2029-08-27', qty: 1, source: 'ห้องยา PCU' },
+          { id: 'lot-12-2', lotNo: 'PCU-12B', exp: '2031-08-31', qty: 0, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-13', category: 'ยา', name: 'O.R.S.', unit: 'ซอง', minStock: 5, note: '', lots: [{ id: 'lot-13-1', lotNo: 'PCU-13', exp: '2027-07-11', qty: 10, source: 'ห้องยา PCU' }] },
+        { id: 'item-14', category: 'ยา', name: 'PARACETAMOL', unit: 'เม็ด', minStock: 10, note: '', lots: [{ id: 'lot-14-1', lotNo: 'PCU-14', exp: '2027-11-30', qty: 30, source: 'ห้องยา PCU' }] },
+        { id: 'item-15', category: 'ยา', name: 'PROVIDONE IODINE', unit: 'ขวด', minStock: 1, note: '', lots: [
+          { id: 'lot-15-1', lotNo: 'PCU-15A', exp: '2027-02-03', qty: 2, source: 'ห้องยา PCU' },
+          { id: 'lot-15-2', lotNo: 'PCU-15B', exp: '2029-07-30', qty: 1, source: 'ห้องยา PCU' }
+        ]},
+        { id: 'item-16', category: 'ยา', name: 'UNESON ENEMA', unit: 'หลอด', minStock: 2, note: '', lots: [{ id: 'lot-16-1', lotNo: 'PCU-16', exp: '2027-11-30', qty: 3, source: 'ห้องยา PCU' }] },
+        { id: 'item-17', category: 'ยา', name: 'ยาแก้ไอมะแว้ง', unit: 'ซอง', minStock: 2, note: '', lots: [{ id: 'lot-17-1', lotNo: 'PCU-17', exp: '2027-06-14', qty: 5, source: 'ห้องยา PCU' }] },
+        { id: 'item-18', category: 'ยา', name: 'แคปซูลมะขามแขก', unit: 'แคปซูล', minStock: 10, note: '', lots: [{ id: 'lot-18-1', lotNo: 'PCU-18', exp: '2027-06-30', qty: 20, source: 'ห้องยา PCU' }] },
+        { id: 'item-19', category: 'ยา', name: 'แอมโมเนีย', unit: 'ขวด', minStock: 1, note: '', lots: [{ id: 'lot-19-1', lotNo: 'PCU-19', exp: '2030-02-28', qty: 1, source: 'ห้องยา PCU' }] },
+        { id: 'item-20', category: 'เวชภัณฑ์มิใช่ยา', name: 'ชุดทำแผล', unit: 'ชุด', minStock: 3, note: '', lots: [] },
+        { id: 'item-21', category: 'เวชภัณฑ์มิใช่ยา', name: 'ไม้พันสำลี', unit: 'ห่อ', minStock: 2, note: '', lots: [] },
+        { id: 'item-22', category: 'ครุภัณฑ์', name: 'เครื่องวัดความดันโลหิตดิจิทัล', unit: 'เครื่อง', minStock: 1, assetCode: 'EQ-001', assetStatus: 'ปกติ', note: 'ประจำกุฏิชีวาภิบาล', lots: [{ id: 'lot-22-1', lotNo: 'EQ-001', exp: '', qty: 1, source: 'ทะเบียนครุภัณฑ์' }] },
+        { id: 'item-23', category: 'ครุภัณฑ์', name: 'เครื่องวัดออกซิเจนปลายนิ้ว', unit: 'เครื่อง', minStock: 1, assetCode: 'EQ-002', assetStatus: 'ปกติ', note: 'ประจำกุฏิชีวาภิบาล', lots: [{ id: 'lot-23-1', lotNo: 'EQ-002', exp: '', qty: 1, source: 'ทะเบียนครุภัณฑ์' }] }
+      ];
+
+      // Build initial Stock Card transactions
+      const transactions = [];
+      let txCounter = 1;
+      items.forEach(item => {
+        let running = 0;
+        item.lots.forEach(lot => {
+          const recQty = (item.id === 'item-12' && lot.id === 'lot-12-2') ? 1 : lot.qty;
+          if (recQty > 0) {
+            running += recQty;
+            transactions.push({
+              id: `tx-init-${txCounter++}`,
+              date: initDate,
+              itemId: item.id,
+              itemName: item.name,
+              category: item.category,
+              type: 'IN',
+              qty: recQty,
+              balanceAfter: running,
+              lotNo: lot.lotNo,
+              exp: lot.exp,
+              sourceOrTarget: lot.source,
+              recorder: 'ผู้ดูแลระบบ',
+              note: item.note || 'ยอดตั้งต้น'
+            });
+          }
+        });
+      });
+
+      // Add Normal Saline dispense record (พระอาพาธ 1 ขวด)
+      transactions.push({
+        id: `tx-init-${txCounter++}`,
+        date: initDate,
+        itemId: 'item-12',
+        itemName: 'NORMAL SALINE',
+        category: 'ยา',
+        type: 'OUT',
+        qty: 1,
+        balanceAfter: 1,
+        lotNo: 'PCU-12B',
+        exp: '2031-08-31',
+        sourceOrTarget: 'พระอาพาธ',
+        recorder: 'ผู้ดูแลระบบ',
+        note: 'เบิกใช้ดูแลพระอาพาธ'
+      });
+
+      return {
+        users: [
+          { username: 'admin', password: '1234', name: 'ผู้ดูแลระบบ', role: 'admin' },
+          { username: 'staff', password: '0000', name: 'เจ้าหน้าที่/พระคิลานุปัฏฐาก', role: 'staff' }
+        ],
+        settings: {
+          gsUrl: DEFAULT_GS_URL,
+          lastSync: ''
+        },
+        items,
+        transactions
+      };
+    }
+
+    // ==================== STATE & STORAGE HELPERS ====================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.users)) {
+            appState = parsed;
+            if (!appState.settings) appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '' };
+            if (!appState.settings.gsUrl) {
+              appState.settings.gsUrl = DEFAULT_GS_URL;
+              saveState();
+            }
+            if (!Array.isArray(appState.transactions)) appState.transactions = [];
+            return;
+          }
+        }
+      } catch (e) {}
+      appState = buildInitialState();
+      saveState();
+    }
+
+    function saveState(autoPush = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateConnectionBadge();
+      if (autoPush && appState.settings && appState.settings.gsUrl) {
+        syncGoogleSheets('push', true);
+      }
+    }
+
+    // ==================== DATE & STOCK HELPERS ====================
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatThaiDate(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      let year = parseInt(parts[0], 10);
+      if (isNaN(year)) return dateStr;
+      if (year < 2400) year += 543;
+      return `${parts[2]}/${parts[1]}/${year}`;
+    }
+
+    function daysUntilExpiry(expStr) {
+      if (!expStr) return null;
+      const parts = expStr.split('-');
+      if (parts.length !== 3) return null;
+      let year = parseInt(parts[0], 10);
+      if (year > 2400) year -= 543;
+      const expDate = new Date(year, parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getItemTotalQty(item) {
+      return (item.lots || []).reduce((sum, l) => sum + Number(l.qty || 0), 0);
+    }
+
+    function getItemStatusInfo(item) {
+      const total = getItemTotalQty(item);
+      const isLowStock = total <= Number(item.minStock || 0);
+      const activeExps = (item.lots || [])
+        .filter(l => Number(l.qty) > 0 && l.exp)
+        .map(l => l.exp)
+        .sort();
+      const nearestExp = activeExps.length > 0 ? activeExps[0] : '';
+      const days = daysUntilExpiry(nearestExp);
+      const isExpired = days !== null && days < 0;
+      const isExpiringSoon = days !== null && days >= 0 && days <= EXPIRY_WARN_DAYS;
+      return { total, isLowStock, nearestExp, days, isExpired, isExpiringSoon };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // ==================== AUTHENTICATION ====================
+    function isAdmin() {
+      return currentUser && currentUser.role === 'admin';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value.trim();
+      attemptLogin(u, p);
+    });
+
+    function quickLogin(username, password) {
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = password;
+      attemptLogin(username, password);
+    }
+
+    function attemptLogin(username, password) {
+      const found = appState.users.find(u => u.username === username && u.password === password);
+      if (!found) {
+        showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง', 'error');
+        return;
+      }
+      currentUser = { username: found.username, name: found.name, role: found.role };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      enterApp();
+      showToast(`ยินดีต้อนรับ ${currentUser.name}`, 'success');
+    }
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const adminMode = isAdmin();
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-avatar').textContent = currentUser.name.charAt(0);
+      document.getElementById('mobile-user-name').textContent = currentUser.name;
+
+      const sBadge = document.getElementById('sidebar-role-badge');
+      const mBadge = document.getElementById('mobile-role-badge');
+      if (adminMode) {
+        sBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-700 mt-0.5';
+        sBadge.innerHTML = '<i data-lucide="crown" class="w-3 h-3"></i> โหมดแอดมิน';
+        mBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800';
+        mBadge.textContent = 'โหมดแอดมิน';
+      } else {
+        sBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-100 text-brand-700 mt-0.5';
+        sBadge.innerHTML = '<i data-lucide="user-check" class="w-3 h-3"></i> เจ้าหน้าที่';
+        mBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800';
+        mBadge.textContent = 'เจ้าหน้าที่';
+      }
+
+      document.getElementById('btn-add-item').classList.toggle('hidden', !adminMode);
+      document.getElementById('btn-dash-add-item').classList.toggle('hidden', !adminMode);
+
+      updateConnectionBadge();
+      renderNavigation();
+      switchTab('dashboard');
+
+      // Auto-sync latest data from Google Sheets silently on login
+      if (appState.settings && appState.settings.gsUrl) {
+        syncGoogleSheets('pull', true);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connection-badge');
+      const lastSyncEl = document.getElementById('last-sync-text');
+      if (!badge) return;
+      if (appState.settings && appState.settings.gsUrl) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> เชื่อมต่อ Google Sheets แล้ว';
+        lastSyncEl.textContent = appState.settings.lastSync ? `ซิงค์ล่าสุด: ${appState.settings.lastSync}` : '';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> โหมดจัดเก็บในเครื่อง (LocalStorage)';
+        lastSyncEl.textContent = '';
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function renderNavigation() {
+      const adminMode = isAdmin();
+      const navItems = [
+        { id: 'dashboard', label: 'แดชบอร์ด', shortLabel: 'ภาพรวม', icon: 'layout-dashboard', show: true },
+        { id: 'inventory', label: 'คลังสต็อก', shortLabel: 'คลังสต็อก', icon: 'package', show: true },
+        { id: 'labels', label: 'พิมพ์ฉลากยา', shortLabel: 'ฉลากยา', icon: 'tag', show: true },
+        { id: 'import', label: 'นำเข้า Excel', shortLabel: 'นำเข้า', icon: 'file-spreadsheet', show: adminMode },
+        { id: 'reports', label: 'รายงาน / พิมพ์', shortLabel: 'รายงาน', icon: 'file-text', show: true },
+        { id: 'settings', label: 'ตั้งค่า & Sheets', shortLabel: 'ตั้งค่า', icon: 'settings', show: adminMode }
+      ].filter(n => n.show);
+
+      const sidebarNav = document.getElementById('sidebar-nav');
+      sidebarNav.innerHTML = navItems.map(n => `
+        <button onclick="switchTab('${n.id}')" data-nav="${n.id}"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="${n.icon}" class="w-4 h-4 shrink-0"></i>
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      const mobileNav = document.getElementById('mobile-bottom-nav');
+      mobileNav.innerHTML = navItems.map(n => `
+        <button onclick="switchTab('${n.id}')" data-nav="${n.id}"
+          class="nav-btn-mobile flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+          <i data-lucide="${n.icon}" class="w-5 h-5 mb-0.5"></i>
+          <span class="truncate">${n.shortLabel}</span>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tabId) {
+      if ((tabId === 'import' || tabId === 'settings') && !isAdmin()) {
+        showToast('เมนูนี้สงวนสิทธิ์เฉพาะแอดมินเท่านั้น', 'warning');
+        return;
+      }
+      currentTab = tabId;
+
+      ['dashboard', 'inventory', 'labels', 'import', 'reports', 'settings'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = `nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+          active ? 'bg-brand-50 text-brand-700 shadow-xs' : 'text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = `nav-btn-mobile flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition ${
+          active ? 'text-brand-600' : 'text-slate-400'
+        }`;
+      });
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'inventory') renderInventory();
+      if (tabId === 'labels') renderLabelsView();
+      if (tabId === 'reports') renderReport();
+      if (tabId === 'settings') renderSettings();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== DASHBOARD & CHARTS ====================
+    function renderDashboard() {
+      let totalQty = 0;
+      let lowCount = 0;
+      let expCount = 0;
+      const lowItems = [];
+      const expItems = [];
+
+      appState.items.forEach(item => {
+        const info = getItemStatusInfo(item);
+        totalQty += info.total;
+        if (info.isLowStock) {
+          lowCount++;
+          lowItems.push(`${item.name} (เหลือ ${info.total} ${item.unit})`);
+        }
+        if (info.isExpired || info.isExpiringSoon) {
+          expCount++;
+          expItems.push(`${item.name} (${info.isExpired ? 'หมดอายุแล้ว' : 'อีก ' + info.days + ' วัน'})`);
+        }
+      });
+
+      document.getElementById('kpi-total-items').textContent = appState.items.length.toLocaleString();
+      document.getElementById('kpi-total-qty').textContent = totalQty.toLocaleString();
+      document.getElementById('kpi-low-stock').textContent = lowCount.toLocaleString();
+      document.getElementById('kpi-expiring').textContent = expCount.toLocaleString();
+
+      const alertsBox = document.getElementById('dashboard-alerts');
+      const alertHtml = [];
+      if (expItems.length > 0) {
+        alertHtml.push(`
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="calendar-clock" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+              <div><b>แจ้งเตือนวันหมดอายุ (${expItems.length} รายการ):</b> ${expItems.slice(0, 4).join(', ')}${expItems.length > 4 ? ' ...' : ''}</div>
+            </div>
+            <button onclick="jumpToFilteredInventory('expiring')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 transition">ดูรายการ</button>
+          </div>
+        `);
+      }
+      if (lowItems.length > 0) {
+        alertHtml.push(`
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+              <div><b>แจ้งเตือนใกล้หมดสต็อก (${lowItems.length} รายการ):</b> ${lowItems.slice(0, 4).join(', ')}${lowItems.length > 4 ? ' ...' : ''}</div>
+            </div>
+            <button onclick="jumpToFilteredInventory('low')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shrink-0 transition">ดูรายการ</button>
+          </div>
+        `);
+      }
+
+      if (alertHtml.length > 0) {
+        alertsBox.innerHTML = alertHtml.join('');
+        alertsBox.classList.remove('hidden');
+      } else {
+        alertsBox.classList.add('hidden');
+      }
+
+      renderCharts();
+      lucide.createIcons();
+    }
+
+    function renderCharts() {
+      const categories = ['ยา', 'เวชภัณฑ์มิใช่ยา', 'ครุภัณฑ์'];
+      const inData = categories.map(cat =>
+        appState.transactions.filter(t => t.category === cat && t.type === 'IN').reduce((s, t) => s + Number(t.qty || 0), 0)
+      );
+      const outData = categories.map(cat =>
+        appState.transactions.filter(t => t.category === cat && t.type === 'OUT').reduce((s, t) => s + Number(t.qty || 0), 0)
+      );
+      const catCounts = categories.map(cat => appState.items.filter(i => i.category === cat).length);
+
+      const ctx1 = document.getElementById('chart-in-out').getContext('2d');
+      if (chartInOut) chartInOut.destroy();
+      chartInOut = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: categories,
+          datasets: [
+            { label: 'รับเข้า', data: inData, backgroundColor: '#10b981', borderRadius: 8 },
+            { label: 'จ่ายออก', data: outData, backgroundColor: '#f59e0b', borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const ctx2 = document.getElementById('chart-category').getContext('2d');
+      if (chartCategory) chartCategory.destroy();
+      chartCategory = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: categories,
+          datasets: [{
+            data: catCounts,
+            backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // ==================== INVENTORY LIST ====================
+    function jumpToFilteredInventory(status) {
+      invCategoryFilter = 'ทั้งหมด';
+      document.getElementById('inv-search').value = '';
+      document.getElementById('inv-status-filter').value = status;
+      switchTab('inventory');
+    }
+
+    function setInvCategory(cat) {
+      invCategoryFilter = cat;
+      renderInventory();
+    }
+
+    function renderInventory() {
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const active = btn.dataset.cat === invCategoryFilter;
+        btn.className = `cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
+          active ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+      });
+
+      const query = (document.getElementById('inv-search').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('inv-status-filter').value;
+      const adminMode = isAdmin();
+
+      const filtered = appState.items.filter(item => {
+        if (invCategoryFilter !== 'ทั้งหมด' && item.category !== invCategoryFilter) return false;
+        if (query) {
+          const hay = `${item.name} ${item.category} ${item.assetCode || ''} ${item.note || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        const info = getItemStatusInfo(item);
+        if (statusFilter === 'low' && !info.isLowStock) return false;
+        if (statusFilter === 'expiring' && !(info.isExpiringSoon || info.isExpired)) return false;
+        if (statusFilter === 'expired' && !info.isExpired) return false;
+        if (statusFilter === 'normal' && (info.isLowStock || info.isExpiringSoon || info.isExpired)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('inv-table-body');
+      const cardList = document.getElementById('inv-card-list');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">ไม่พบรายการที่ค้นหา</td></tr>`;
+        cardList.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-sm border border-slate-200">ไม่พบรายการที่ค้นหา</div>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const info = getItemStatusInfo(item);
+        const badges = [];
+        if (info.isExpired) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">หมดอายุแล้ว</span>`);
+        else if (info.isExpiringSoon) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">ใกล้หมดอายุ (${info.days} วัน)</span>`);
+        if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
+        if (badges.length === 0) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ปกติ</span>`);
+
+        const expOrAsset = item.category === 'ครุภัณฑ์'
+          ? `<div class="text-xs font-medium text-slate-700">รหัส: ${item.assetCode || '-'}</div><div class="text-[11px] text-slate-500">สภาพ: ${item.assetStatus || 'ปกติ'}</div>`
+          : `<div class="text-xs font-medium text-slate-700">${formatThaiDate(info.nearestExp)}</div><div class="text-[11px] text-slate-400">${(item.lots || []).filter(l => l.qty > 0).length} ล็อตคงเหลือ</div>`;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-800">${item.name}</div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] px-2 py-0.2 rounded-md bg-slate-100 text-slate-600 font-medium">${item.category}</span>
+                ${item.note ? `<span class="text-[11px] text-slate-400">• ${item.note}</span>` : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="font-bold text-base ${info.isLowStock ? 'text-amber-600' : 'text-slate-800'}">${info.total.toLocaleString()} <span class="text-xs font-normal text-slate-500">${item.unit}</span></div>
+              <div class="text-[11px] text-slate-400">ขั้นต่ำ: ${item.minStock}</div>
+            </td>
+            <td class="py-3.5 px-4">${expOrAsset}</td>
+            <td class="py-3.5 px-4"><div class="flex flex-wrap gap-1">${badges.join('')}</div></td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openReceiveModal('${item.id}')" title="รับเข้า" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">+ รับ</button>
+                <button onclick="openDispenseModal('${item.id}')" title="จ่ายออก" class="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-semibold transition">- จ่าย</button>
+                <button onclick="openLabelForItem('${item.id}')" title="พิมพ์ฉลากยา" class="p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 transition"><i data-lucide="tag" class="w-4 h-4"></i></button>
+                <button onclick="openStockCard('${item.id}')" title="ดู Stock Card" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 transition"><i data-lucide="clipboard-list" class="w-4 h-4"></i></button>
+                ${adminMode ? `
+                  <button onclick="openItemModal('${item.id}')" title="แก้ไข" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button onclick="confirmDeleteItem('${item.id}')" title="ลบ" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      cardList.innerHTML = filtered.map(item => {
+        const info = getItemStatusInfo(item);
+        const badges = [];
+        if (info.isExpired) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">หมดอายุแล้ว</span>`);
+        else if (info.isExpiringSoon) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">ใกล้หมดอายุ (${info.days} วัน)</span>`);
+        if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
+        if (badges.length === 0) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ปกติ</span>`);
+
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${item.category}</span>
+                <h3 class="font-bold text-slate-800 text-base mt-1 leading-tight">${item.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  ${item.category === 'ครุภัณฑ์' ? `รหัส: ${item.assetCode || '-'} • สภาพ: ${item.assetStatus || 'ปกติ'}` : `Exp ใกล้สุด: ${formatThaiDate(info.nearestExp)}`}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-bold ${info.isLowStock ? 'text-amber-600' : 'text-brand-700'}">${info.total.toLocaleString()}</div>
+                <div class="text-[11px] text-slate-500">${item.unit} (ขั้นต่ำ ${item.minStock})</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">${badges.join('')}</div>
+            <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-100">
+              <button onclick="openReceiveModal('${item.id}')" class="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold text-center">+ รับ</button>
+              <button onclick="openDispenseModal('${item.id}')" class="py-2 rounded-xl bg-orange-50 text-orange-700 text-xs font-semibold text-center">- จ่าย</button>
+              <button onclick="openLabelForItem('${item.id}')" class="py-2 rounded-xl bg-teal-50 text-teal-700 text-xs font-semibold text-center">ฉลากยา</button>
+              <button onclick="openStockCard('${item.id}')" class="py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-semibold text-center">Card</button>
+            </div>
+            ${adminMode ? `
+              <div class="flex justify-end gap-3 pt-1 text-xs">
+                <button onclick="openItemModal('${item.id}')" class="text-indigo-600 font-semibold flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> แก้ไข</button>
+                <button onclick="confirmDeleteItem('${item.id}')" class="text-rose-600 font-semibold flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ลบรายการ</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== RECEIVE STOCK (+ รับเข้า) ====================
+    function openReceiveModal(preselectId = null) {
+      const select = document.getElementById('rec-item-id');
+      select.innerHTML = appState.items.map(i => `<option value="${i.id}">[${i.category}] ${i.name} (คงเหลือ ${getItemTotalQty(i)} ${i.unit})</option>`).join('');
+      if (preselectId) select.value = preselectId;
+
+      document.getElementById('rec-qty').value = '';
+      document.getElementById('rec-date').value = getTodayISO();
+      document.getElementById('rec-lot').value = '';
+      document.getElementById('rec-exp').value = '';
+      document.getElementById('rec-source').value = 'ห้องยา PCU';
+      document.getElementById('rec-recorder').value = currentUser ? currentUser.name : '';
+      document.getElementById('rec-note').value = '';
+
+      document.getElementById('modal-receive').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function submitReceive(e) {
+      e.preventDefault();
+      const itemId = document.getElementById('rec-item-id').value;
+      const qty = Number(document.getElementById('rec-qty').value);
+      const date = document.getElementById('rec-date').value || getTodayISO();
+      const lotNo = document.getElementById('rec-lot').value.trim() || `LOT-${Date.now().toString().slice(-4)}`;
+      const exp = document.getElementById('rec-exp').value;
+      const source = document.getElementById('rec-source').value.trim() || 'ห้องยา PCU';
+      const recorder = document.getElementById('rec-recorder').value.trim() || currentUser.name;
+      const note = document.getElementById('rec-note').value.trim();
+
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || qty <= 0) return;
+
+      item.lots = item.lots || [];
+      item.lots.push({ id: `lot-${Date.now()}`, lotNo, exp, qty, source });
+
+      appState.transactions.push({
+        id: `tx-${Date.now()}`,
+        date,
+        itemId: item.id,
+        itemName: item.name,
+        category: item.category,
+        type: 'IN',
+        qty,
+        balanceAfter: getItemTotalQty(item),
+        lotNo,
+        exp,
+        sourceOrTarget: source,
+        recorder,
+        note
+      });
+
+      saveState(true);
+      closeModal('modal-receive');
+      refreshActiveView();
+      showToast(`รับเข้า ${item.name} จำนวน +${qty} ${item.unit} เรียบร้อยแล้ว`, 'success');
+    }
+
+    // ==================== DISPENSE STOCK (- จ่ายออก FEFO) ====================
+    function openDispenseModal(preselectId = null) {
+      const availableItems = appState.items.filter(i => getItemTotalQty(i) > 0);
+      if (availableItems.length === 0) {
+        showToast('ไม่มีรายการที่มีสต็อกคงเหลือสำหรับจ่ายออก', 'warning');
+        return;
+      }
+
+      const select = document.getElementById('disp-item-id');
+      select.innerHTML = availableItems.map(i => `<option value="${i.id}">[${i.category}] ${i.name} (คงเหลือ ${getItemTotalQty(i)} ${i.unit})</option>`).join('');
+      if (preselectId && availableItems.some(i => i.id === preselectId)) {
+        select.value = preselectId;
+      }
+
+      document.getElementById('disp-qty').value = '';
+      document.getElementById('disp-date').value = getTodayISO();
+      document.getElementById('disp-target').value = 'พระอาพาธ';
+      document.getElementById('disp-recorder').value = currentUser ? currentUser.name : '';
+      document.getElementById('disp-note').value = '';
+
+      populateDispenseLots();
+      document.getElementById('modal-dispense').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function populateDispenseLots() {
+      const itemId = document.getElementById('disp-item-id').value;
+      const item = appState.items.find(i => i.id === itemId);
+      const lotSelect = document.getElementById('disp-lot-id');
+      if (!item) {
+        lotSelect.innerHTML = '';
+        return;
+      }
+
+      const activeLots = (item.lots || [])
+        .filter(l => Number(l.qty) > 0)
+        .sort((a, b) => {
+          if (!a.exp && !b.exp) return 0;
+          if (!a.exp) return 1;
+          if (!b.exp) return -1;
+          return a.exp.localeCompare(b.exp);
+        });
+
+      lotSelect.innerHTML = activeLots.map((lot, idx) => {
+        const recTag = idx === 0 && lot.exp ? ' ★ แนะนำ (FEFO)' : '';
+        const expText = lot.exp ? `Exp: ${formatThaiDate(lot.exp)}` : 'ไม่ระบุวันหมดอายุ';
+        return `<option value="${lot.id}">Lot: ${lot.lotNo || '-'} | ${expText} | คงเหลือ ${lot.qty} ${item.unit}${recTag}</option>`;
+      }).join('');
+    }
+
+    function submitDispense(e) {
+      e.preventDefault();
+      const itemId = document.getElementById('disp-item-id').value;
+      const lotId = document.getElementById('disp-lot-id').value;
+      const qty = Number(document.getElementById('disp-qty').value);
+      const date = document.getElementById('disp-date').value || getTodayISO();
+      const target = document.getElementById('disp-target').value.trim() || 'พระอาพาธ';
+      const recorder = document.getElementById('disp-recorder').value.trim() || currentUser.name;
+      const note = document.getElementById('disp-note').value.trim();
+
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      const lot = (item.lots || []).find(l => l.id === lotId);
+      if (!lot) return;
+
+      if (qty <= 0 || qty > Number(lot.qty)) {
+        showToast(`จำนวนจ่ายออกต้องไม่เกินยอดคงเหลือในล็อตนี้ (${lot.qty} ${item.unit})`, 'error');
+        return;
+      }
+
+      lot.qty = Number(lot.qty) - qty;
+
+      appState.transactions.push({
+        id: `tx-${Date.now()}`,
+        date,
+        itemId: item.id,
+        itemName: item.name,
+        category: item.category,
+        type: 'OUT',
+        qty,
+        balanceAfter: getItemTotalQty(item),
+        lotNo: lot.lotNo,
+        exp: lot.exp,
+        sourceOrTarget: target,
+        recorder,
+        note
+      });
+
+      saveState(true);
+      closeModal('modal-dispense');
+      refreshActiveView();
+      showToast(`จ่ายออก ${item.name} จำนวน -${qty} ${item.unit} เรียบร้อยแล้ว`, 'success');
+    }
+
+    // ==================== STOCK CARD MODAL ====================
+    function openStockCard(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const total = getItemTotalQty(item);
+      document.getElementById('sc-title').textContent = `Stock Card: ${item.name}`;
+      document.getElementById('sc-subtitle').textContent = `หมวดหมู่: ${item.category} | คงเหลือรวม: ${total.toLocaleString()} ${item.unit} | จุดสั่งซื้อขั้นต่ำ: ${item.minStock} ${item.unit}`;
+
+      const activeLots = (item.lots || [])
+        .filter(l => Number(l.qty) > 0)
+        .sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
+
+      const lotsContainer = document.getElementById('sc-lots');
+      if (activeLots.length === 0) {
+        lotsContainer.innerHTML = `<span class="text-xs text-slate-400">ไม่มีล็อตคงเหลือในคลัง</span>`;
+      } else {
+        lotsContainer.innerHTML = activeLots.map(l => {
+          const days = daysUntilExpiry(l.exp);
+          const colorCls = days !== null && days < 0
+            ? 'bg-rose-50 border-rose-200 text-rose-700'
+            : days !== null && days <= EXPIRY_WARN_DAYS
+              ? 'bg-orange-50 border-orange-200 text-orange-700'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-700';
+          return `
+            <div class="px-3 py-1.5 rounded-xl border text-xs font-medium ${colorCls}">
+              <b>Lot:</b> ${l.lotNo || '-'} • <b>Exp:</b> ${formatThaiDate(l.exp)} • <b>คงเหลือ:</b> ${l.qty} ${item.unit}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const history = appState.transactions
+        .filter(t => t.itemId === item.id)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('sc-history-body');
+      if (history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการทำรายการ</td></tr>`;
+      } else {
+        tbody.innerHTML = history.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 whitespace-nowrap">${formatThaiDate(t.date)}</td>
+            <td class="py-2.5 px-3 font-medium">${t.sourceOrTarget || '-'}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-brand-700">${t.type === 'IN' ? '+' + t.qty : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-amber-700">${t.type === 'OUT' ? '-' + t.qty : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-800">${t.balanceAfter}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-600">${t.lotNo || '-'}<br><span class="text-[11px] text-slate-400">Exp: ${formatThaiDate(t.exp)}</span></td>
+            <td class="py-2.5 px-3 text-xs">${t.recorder || '-'}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${t.note || '-'}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('modal-stockcard').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // ==================== ADD / EDIT / DELETE ITEM (ADMIN) ====================
+    function openItemModal(itemId = null) {
+      if (!isAdmin()) return;
+      document.getElementById('item-edit-id').value = itemId || '';
+      const initStockBox = document.getElementById('new-item-initial-stock');
+
+      if (itemId) {
+        const item = appState.items.find(i => i.id === itemId);
+        if (!item) return;
+        document.getElementById('item-modal-title').textContent = 'แก้ไขรายการ';
+        document.getElementById('item-category').value = item.category;
+        document.getElementById('item-name').value = item.name;
+        document.getElementById('item-unit').value = item.unit;
+        document.getElementById('item-min').value = item.minStock;
+        document.getElementById('item-asset-code').value = item.assetCode || '';
+        document.getElementById('item-asset-status').value = item.assetStatus || 'ปกติ';
+        document.getElementById('item-note').value = item.note || '';
+        initStockBox.classList.add('hidden');
+      } else {
+        document.getElementById('item-modal-title').textContent = 'เพิ่มรายการใหม่';
+        document.getElementById('form-item').reset();
+        document.getElementById('item-min').value = 2;
+        document.getElementById('item-init-source').value = 'ห้องยา PCU';
+        initStockBox.classList.remove('hidden');
+      }
+      toggleAssetFields();
+      document.getElementById('modal-item').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleAssetFields() {
+      const cat = document.getElementById('item-category').value;
+      document.getElementById('asset-fields').classList.toggle('hidden', cat !== 'ครุภัณฑ์');
+    }
+
+    function submitItemForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('item-edit-id').value;
+      const category = document.getElementById('item-category').value;
+      const name = document.getElementById('item-name').value.trim();
+      const unit = document.getElementById('item-unit').value.trim();
+      const minStock = Number(document.getElementById('item-min').value || 0);
+      const assetCode = document.getElementById('item-asset-code').value.trim();
+      const assetStatus = document.getElementById('item-asset-status').value;
+      const note = document.getElementById('item-note').value.trim();
+
+      if (editId) {
+        const item = appState.items.find(i => i.id === editId);
+        if (item) {
+          item.category = category;
+          item.name = name;
+          item.unit = unit;
+          item.minStock = minStock;
+          item.assetCode = assetCode;
+          item.assetStatus = assetStatus;
+          item.note = note;
+        }
+        showToast('แก้ไขข้อมูลรายการเรียบร้อยแล้ว', 'success');
+      } else {
+        const newId = `item-${Date.now()}`;
+        const initQty = Number(document.getElementById('item-init-qty').value || 0);
+        const initSource = document.getElementById('item-init-source').value.trim() || 'ห้องยา PCU';
+        const initLot = document.getElementById('item-init-lot').value.trim() || (category === 'ครุภัณฑ์' ? assetCode || 'EQ-NEW' : 'LOT-NEW');
+        const initExp = document.getElementById('item-init-exp').value;
+
+        const lots = [];
+        if (initQty > 0) {
+          lots.push({ id: `lot-${Date.now()}`, lotNo: initLot, exp: initExp, qty: initQty, source: initSource });
+          appState.transactions.push({
+            id: `tx-${Date.now()}`,
+            date: getTodayISO(),
+            itemId: newId,
+            itemName: name,
+            category,
+            type: 'IN',
+            qty: initQty,
+            balanceAfter: initQty,
+            lotNo: initLot,
+            exp: initExp,
+            sourceOrTarget: initSource,
+            recorder: currentUser.name,
+            note: note || 'รับเข้าตั้งต้นพร้อมสร้างรายการใหม่'
+          });
+        }
+
+        appState.items.push({
+          id: newId,
+          category, name, unit, minStock, assetCode, assetStatus, note, lots
+        });
+        showToast(initQty > 0 ? `เพิ่ม ${name} พร้อมรับเข้า ${initQty} ${unit} เรียบร้อยแล้ว` : `เพิ่มรายการ ${name} เรียบร้อยแล้ว`, 'success');
+      }
+
+      saveState(true);
+      closeModal('modal-item');
+      refreshActiveView();
+    }
+
+    function confirmDeleteItem(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      openConfirmModal('ยืนยันการลบรายการ', `ต้องการลบ "${item.name}" ออกจากคลังใช่หรือไม่?`, () => {
+        appState.items = appState.items.filter(i => i.id !== itemId);
+        saveState(true);
+        refreshActiveView();
+        showToast(`ลบรายการ ${item.name} แล้ว`, 'info');
+      });
+    }
+
+    // ==================== EXCEL IMPORT (ADMIN) ====================
+    function downloadExcelTemplate() {
+      const templateData = [
+        {
+          'หมวดหมู่': 'ยา',
+          'ชื่อรายการ': 'PARACETAMOL',
+          'หน่วยนับ': 'เม็ด',
+          'แหล่งที่มา': 'ห้องยา PCU',
+          'จำนวนรับเข้า': 50,
+          'Lot': 'LOT-6911-01',
+          'Exp (YYYY-MM-DD)': '2028-12-31',
+          'ขั้นต่ำ': 10,
+          'หมายเหตุ': 'ตัวอย่างการรับเข้า'
+        },
+        {
+          'หมวดหมู่': 'เวชภัณฑ์มิใช่ยา',
+          'ชื่อรายการ': 'ชุดทำแผล',
+          'หน่วยนับ': 'ชุด',
+          'แหล่งที่มา': 'ผู้บริจาค',
+          'จำนวนรับเข้า': 10,
+          'Lot': 'LOT-6911-02',
+          'Exp (YYYY-MM-DD)': '2028-06-30',
+          'ขั้นต่ำ': 3,
+          'หมายเหตุ': ''
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(templateData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_รับเข้า');
+      XLSX.writeFile(wb, 'แม่แบบรับเข้าสต็อก_กุฏิชีวาภิบาล.xlsx');
+      showToast('ดาวน์โหลดไฟล์แม่แบบ Excel แล้ว', 'success');
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet);
+
+          pendingImportRows = rows.map(r => ({
+            category: (r['หมวดหมู่'] || 'ยา').toString().trim(),
+            name: (r['ชื่อรายการ'] || '').toString().trim(),
+            unit: (r['หน่วยนับ'] || 'ชิ้น').toString().trim(),
+            source: (r['แหล่งที่มา'] || 'นำเข้า Excel').toString().trim(),
+            qty: Number(r['จำนวนรับเข้า'] || 0),
+            lotNo: (r['Lot'] || 'EXCEL-LOT').toString().trim(),
+            exp: (r['Exp (YYYY-MM-DD)'] || r['Exp'] || '').toString().trim(),
+            minStock: Number(r['ขั้นต่ำ'] || 2),
+            note: (r['หมายเหตุ'] || '').toString().trim()
+          })).filter(r => r.name && r.qty > 0);
+
+          if (pendingImportRows.length === 0) {
+            showToast('ไม่พบข้อมูลที่ถูกต้องในไฟล์ (ตรวจสอบชื่อคอลัมน์ตามแม่แบบ)', 'error');
+            return;
+          }
+
+          document.getElementById('import-count').textContent = pendingImportRows.length;
+          document.getElementById('import-preview-body').innerHTML = pendingImportRows.map(r => `
+            <tr>
+              <td class="py-2 px-3">${r.category}</td>
+              <td class="py-2 px-3 font-semibold">${r.name}</td>
+              <td class="py-2 px-3 text-right font-bold text-brand-700">+${r.qty}</td>
+              <td class="py-2 px-3">${r.unit}</td>
+              <td class="py-2 px-3">${r.lotNo}</td>
+              <td class="py-2 px-3">${formatThaiDate(r.exp)}</td>
+              <td class="py-2 px-3">${r.source}</td>
+            </tr>
+          `).join('');
+          document.getElementById('import-preview-box').classList.remove('hidden');
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ Excel ได้', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function cancelExcelImport() {
+      pendingImportRows = [];
+      document.getElementById('import-preview-box').classList.add('hidden');
+    }
+
+    function confirmExcelImport() {
+      const today = getTodayISO();
+      pendingImportRows.forEach((r, idx) => {
+        let item = appState.items.find(i => i.name.toLowerCase() === r.name.toLowerCase());
+        if (!item) {
+          item = {
+            id: `item-imp-${Date.now()}-${idx}`,
+            category: ['ยา', 'เวชภัณฑ์มิใช่ยา', 'ครุภัณฑ์'].includes(r.category) ? r.category : 'ยา',
+            name: r.name,
+            unit: r.unit,
+            minStock: r.minStock,
+            note: r.note,
+            lots: []
+          };
+          appState.items.push(item);
+        }
+        item.lots.push({ id: `lot-imp-${Date.now()}-${idx}`, lotNo: r.lotNo, exp: r.exp, qty: r.qty, source: r.source });
+        appState.transactions.push({
+          id: `tx-imp-${Date.now()}-${idx}`,
+          date: today,
+          itemId: item.id,
+          itemName: item.name,
+          category: item.category,
+          type: 'IN',
+          qty: r.qty,
+          balanceAfter: getItemTotalQty(item),
+          lotNo: r.lotNo,
+          exp: r.exp,
+          sourceOrTarget: r.source,
+          recorder: currentUser.name,
+          note: r.note || 'นำเข้าจาก Excel'
+        });
+      });
+
+      const count = pendingImportRows.length;
+      cancelExcelImport();
+      saveState(true);
+      showToast(`นำเข้าข้อมูลสำเร็จจำนวน ${count} รายการ`, 'success');
+      switchTab('inventory');
+    }
+
+    // ==================== REPORTS & EXPORT ====================
+    function getReportData() {
+      const type = document.getElementById('report-type').value;
+      const cat = document.getElementById('report-category').value;
+      const dateFrom = document.getElementById('report-date-from').value;
+
+      if (type === 'summary') {
+        const rows = appState.items.filter(i => cat === 'ทั้งหมด' || i.category === cat).map((i, idx) => {
+          const info = getItemStatusInfo(i);
+          return {
+            'ลำดับ': idx + 1,
+            'หมวดหมู่': i.category,
+            'ชื่อรายการ': i.name,
+            'คงเหลือ': info.total,
+            'หน่วยนับ': i.unit,
+            'จุดสั่งซื้อขั้นต่ำ': i.minStock,
+            'วันหมดอายุใกล้สุด': formatThaiDate(info.nearestExp),
+            'สถานะ': info.isExpired ? 'หมดอายุแล้ว' : info.isExpiringSoon ? 'ใกล้หมดอายุ' : info.isLowStock ? 'ใกล้หมดสต็อก' : 'ปกติ'
+          };
+        });
+        return { title: 'รายงานสรุปยอดคงเหลือทั้งหมด', rows };
+      }
+
+      if (type === 'transactions') {
+        const rows = appState.transactions
+          .filter(t => (cat === 'ทั้งหมด' || t.category === cat) && (!dateFrom || t.date >= dateFrom))
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map(t => ({
+            'วันที่': formatThaiDate(t.date),
+            'หมวดหมู่': t.category,
+            'ชื่อรายการ': t.itemName,
+            'ประเภท': t.type === 'IN' ? 'รับเข้า' : 'จ่ายออก',
+            'จำนวน': t.qty,
+            'คงเหลือหลังทำรายการ': t.balanceAfter,
+            'แหล่งที่มา/ผู้รับ': t.sourceOrTarget,
+            'Lot': t.lotNo || '-',
+            'Exp': formatThaiDate(t.exp),
+            'ผู้บันทึก': t.recorder
+          }));
+        return { title: 'รายงานประวัติรับเข้า-จ่ายออก (Stock Card)', rows };
+      }
+
+      const rows = appState.items
+        .filter(i => cat === 'ทั้งหมด' || i.category === cat)
+        .map(i => ({ item: i, info: getItemStatusInfo(i) }))
+        .filter(x => x.info.isLowStock || x.info.isExpiringSoon || x.info.isExpired)
+        .map((x, idx) => ({
+          'ลำดับ': idx + 1,
+          'หมวดหมู่': x.item.category,
+          'ชื่อรายการ': x.item.name,
+          'คงเหลือ': `${x.info.total} ${x.item.unit}`,
+          'ขั้นต่ำ': x.item.minStock,
+          'วันหมดอายุใกล้สุด': formatThaiDate(x.info.nearestExp),
+          'สาเหตุแจ้งเตือน': [
+            x.info.isExpired ? 'หมดอายุแล้ว' : x.info.isExpiringSoon ? `ใกล้หมดอายุ (${x.info.days} วัน)` : '',
+            x.info.isLowStock ? 'ใกล้หมดสต็อก' : ''
+          ].filter(Boolean).join(', ')
+        }));
+      return { title: 'รายงานยาใกล้หมดอายุและใกล้หมดสต็อก', rows };
+    }
+
+    function renderReport() {
+      const { title, rows } = getReportData();
+      const cat = document.getElementById('report-category').value;
+      document.getElementById('report-subtitle').textContent = `${title} (หมวดหมู่: ${cat})`;
+      document.getElementById('report-meta').textContent = `พิมพ์เมื่อวันที่ ${formatThaiDate(getTodayISO())} | ผู้จัดทำ: ${currentUser ? currentUser.name : '-'}`;
+
+      const thead = document.getElementById('report-thead');
+      const tbody = document.getElementById('report-tbody');
+
+      if (rows.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = `<tr><td class="py-8 text-center text-slate-400">ไม่มีข้อมูลสำหรับรายงานนี้</td></tr>`;
+        return;
+      }
+
+      const headers = Object.keys(rows[0]);
+      thead.innerHTML = `<tr>${headers.map(h => `<th class="py-2.5 px-3 border-b border-slate-200">${h}</th>`).join('')}</tr>`;
+      tbody.innerHTML = rows.map(r => `
+        <tr>${headers.map(h => `<td class="py-2.5 px-3">${r[h]}</td>`).join('')}</tr>
+      `).join('');
+    }
+
+    function exportReportExcel() {
+      const { title, rows } = getReportData();
+      if (rows.length === 0) {
+        showToast('ไม่มีข้อมูลให้ส่งออก', 'warning');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Report');
+      XLSX.writeFile(wb, `${title}_${getTodayISO()}.xlsx`);
+      showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', 'success');
+    }
+
+    // ==================== MEDICATION LABEL CREATOR & PRINTER ====================
+    function openLabelForItem(itemId) {
+      switchTab('labels');
+      const select = document.getElementById('lbl-item-select');
+      if (select && itemId) {
+        select.value = itemId;
+        onLabelItemSelect();
+      }
+    }
+
+    function renderLabelsView() {
+      const select = document.getElementById('lbl-item-select');
+      const prevVal = select.value;
+      const items = appState.items;
+
+      select.innerHTML = items.map(i => `<option value="${i.id}">[${i.category}] ${i.name}</option>`).join('');
+      if (prevVal && items.some(i => i.id === prevVal)) {
+        select.value = prevVal;
+      } else if (items.length > 0 && !document.getElementById('lbl-drug-name').value) {
+        select.value = items[0].id;
+        onLabelItemSelect();
+      }
+      updateLabelPreview();
+      renderLabelQueue();
+      lucide.createIcons();
+    }
+
+    function onLabelItemSelect() {
+      const itemId = document.getElementById('lbl-item-select').value;
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const lotSelect = document.getElementById('lbl-lot-select');
+      const activeLots = (item.lots || [])
+        .filter(l => Number(l.qty) > 0)
+        .sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
+
+      if (activeLots.length > 0) {
+        lotSelect.innerHTML = activeLots.map(l =>
+          `<option value="${l.exp || ''}">Lot: ${l.lotNo || '-'} (Exp: ${formatThaiDate(l.exp)})</option>`
+        ).join('');
+        document.getElementById('lbl-exp').value = formatThaiDate(activeLots[0].exp);
+      } else {
+        lotSelect.innerHTML = `<option value="">ไม่มีล็อตคงเหลือ</option>`;
+        document.getElementById('lbl-exp').value = '-';
+      }
+
+      const def = DEFAULT_DRUG_LABELS[item.name] || { indication: '', usage: '', warning: '' };
+      document.getElementById('lbl-drug-name').value = item.labelName || item.name;
+      document.getElementById('lbl-indication').value = item.labelIndication !== undefined ? item.labelIndication : def.indication;
+      document.getElementById('lbl-usage').value = item.labelUsage !== undefined ? item.labelUsage : def.usage;
+      document.getElementById('lbl-warning').value = item.labelWarning !== undefined ? item.labelWarning : def.warning;
+
+      updateLabelPreview();
+    }
+
+    function onLabelLotSelect() {
+      const expRaw = document.getElementById('lbl-lot-select').value;
+      document.getElementById('lbl-exp').value = expRaw ? formatThaiDate(expRaw) : '-';
+      updateLabelPreview();
+    }
+
+    function getCurrentLabelData() {
+      return {
+        drugName: (document.getElementById('lbl-drug-name').value || '').trim() || 'ชื่อยา',
+        patientName: (document.getElementById('lbl-patient-name').value || '').trim(),
+        indication: (document.getElementById('lbl-indication').value || '').trim(),
+        usage: (document.getElementById('lbl-usage').value || '').trim(),
+        exp: (document.getElementById('lbl-exp').value || '').trim() || '-',
+        warning: (document.getElementById('lbl-warning').value || '').trim(),
+        size: document.getElementById('lbl-size').value || '8x5',
+        date: formatThaiDate(getTodayISO())
+      };
+    }
+
+    function buildStickerHtml(data, isPrint = false) {
+      const sizeStyles = {
+        '8x5': { w: '8cm', h: '5cm', title: 'text-[14px]', body: 'text-[12px]', sub: 'text-[10px]', pad: 'p-2.5' },
+        '7x4': { w: '7cm', h: '4cm', title: 'text-[12.5px]', body: 'text-[11px]', sub: 'text-[9.5px]', pad: 'p-2' },
+        '6x3.5': { w: '6cm', h: '3.5cm', title: 'text-[11px]', body: 'text-[10px]', sub: 'text-[8.5px]', pad: 'p-1.5' }
+      };
+      const st = sizeStyles[data.size] || sizeStyles['8x5'];
+
+      return `
+        <div class="${isPrint ? 'sticker-card-print' : 'shadow-md border border-slate-300 bg-white'} rounded-lg flex flex-col justify-between overflow-hidden box-border ${st.pad}"
+             style="width:${st.w}; min-height:${st.h}; font-family:'Sarabun',sans-serif; line-height:1.25;">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
+            <span class="font-bold text-slate-900 ${st.sub}">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
+            <span class="text-slate-600 ${st.sub}">วันที่ ${data.date}</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-1">
+            <div class="font-bold text-slate-900 ${st.title} leading-tight">${data.drugName}</div>
+            ${data.patientName ? `<div class="font-semibold text-slate-700 ${st.sub} shrink-0">ผู้รับ: ${data.patientName}</div>` : ''}
+          </div>
+
+          ${data.indication ? `
+            <div class="mt-0.5 ${st.sub} text-slate-800">
+              <span class="font-bold">สรรพคุณ:</span> ${data.indication}
+            </div>
+          ` : ''}
+
+          <div class="my-1 px-2 py-1 rounded border border-slate-400 bg-slate-50/70 flex-1 flex items-center">
+            <div class="${st.body} text-slate-900 font-semibold whitespace-pre-line">
+              <span class="underline">วิธีใช้:</span> ${data.usage || '-'}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5 border-t border-slate-300 ${st.sub}">
+            <span class="font-bold text-rose-700 truncate">${data.warning ? '⚠ ' + data.warning : ''}</span>
+            <span class="font-bold text-slate-900 shrink-0">Exp: ${data.exp}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLabelPreview() {
+      const data = getCurrentLabelData();
+      const sizeNames = { '8x5': '8 x 5 ซม.', '7x4': '7 x 4 ซม.', '6x3.5': '6 x 3.5 ซม.' };
+      document.getElementById('lbl-size-badge').textContent = sizeNames[data.size] || '8 x 5 ซม.';
+      document.getElementById('lbl-live-preview').innerHTML = buildStickerHtml(data, false);
+    }
+
+    function saveLabelDefaultsToItem() {
+      const itemId = document.getElementById('lbl-item-select').value;
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      item.labelName = document.getElementById('lbl-drug-name').value.trim();
+      item.labelIndication = document.getElementById('lbl-indication').value.trim();
+      item.labelUsage = document.getElementById('lbl-usage').value.trim();
+      item.labelWarning = document.getElementById('lbl-warning').value.trim();
+
+      saveState(true);
+      showToast(`บันทึกข้อความฉลากเริ่มต้นของ "${item.name}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function addLabelToQueue() {
+      const data = getCurrentLabelData();
+      const copies = Math.max(1, Math.min(24, Number(document.getElementById('lbl-copies').value || 1)));
+      labelQueue.push({ id: `lq-${Date.now()}`, copies, data });
+      renderLabelQueue();
+      showToast(`เพิ่มฉลาก "${data.drugName}" (${copies} ดวง) ลงคิวพิมพ์แล้ว`, 'success');
+    }
+
+    function removeLabelFromQueue(id) {
+      labelQueue = labelQueue.filter(q => q.id !== id);
+      renderLabelQueue();
+    }
+
+    function clearLabelQueue() {
+      labelQueue = [];
+      renderLabelQueue();
+    }
+
+    function renderLabelQueue() {
+      const totalCopies = labelQueue.reduce((s, q) => s + q.copies, 0);
+      document.getElementById('lbl-queue-count').textContent = totalCopies;
+      const container = document.getElementById('lbl-queue-list');
+      if (labelQueue.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">ยังไม่มีรายการในคิวพิมพ์ (กด "เพิ่มลงคิวพิมพ์รวมแผ่น" หรือกด "พิมพ์ฉลากนี้ทันที" ได้เลย)</div>`;
+        return;
+      }
+      container.innerHTML = labelQueue.map(q => `
+        <div class="flex items-center justify-between p-3 text-xs bg-white">
+          <div class="min-w-0 pr-2">
+            <div class="font-bold text-slate-800 truncate">${q.data.drugName} <span class="text-brand-700">(${q.copies} ดวง)</span></div>
+            <div class="text-slate-500 truncate">${q.data.indication || '-'} • Exp: ${q.data.exp}</div>
+          </div>
+          <button onclick="removeLabelFromQueue('${q.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function printLabels(mode = 'single') {
+      const printArea = document.getElementById('label-print-area');
+      const stickersHtml = [];
+
+      if (mode === 'queue') {
+        if (labelQueue.length === 0) {
+          showToast('ยังไม่มีรายการในคิวพิมพ์ กรุณากดเพิ่มลงคิวก่อน', 'warning');
+          return;
+        }
+        labelQueue.forEach(q => {
+          for (let i = 0; i < q.copies; i++) {
+            stickersHtml.push(buildStickerHtml(q.data, true));
+          }
+        });
+      } else {
+        const data = getCurrentLabelData();
+        const copies = Math.max(1, Math.min(24, Number(document.getElementById('lbl-copies').value || 1)));
+        for (let i = 0; i < copies; i++) {
+          stickersHtml.push(buildStickerHtml(data, true));
+        }
+      }
+
+      printArea.innerHTML = stickersHtml.join('');
+      document.body.classList.add('print-labels-mode');
+
+      const cleanup = () => {
+        document.body.classList.remove('print-labels-mode');
+        printArea.innerHTML = '';
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+
+      window.print();
+      setTimeout(() => {
+        if (document.body.classList.contains('print-labels-mode')) cleanup();
+      }, 1500);
+    }
+
+    // ==================== ADMIN SETTINGS & GOOGLE SHEETS ====================
+    function renderSettings() {
+      document.getElementById('gs-url-input').value = appState.settings.gsUrl || DEFAULT_GS_URL;
+      const userList = document.getElementById('user-list');
+      userList.innerHTML = appState.users.map(u => `
+        <div class="flex items-center justify-between p-3.5 bg-white">
+          <div>
+            <p class="font-semibold text-sm text-slate-800">${u.name} <span class="text-xs font-normal text-slate-400">(@${u.username})</span></p>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold mt-0.5 ${u.role === 'admin' ? 'bg-gold-100 text-gold-700' : 'bg-brand-100 text-brand-700'}">
+              ${u.role === 'admin' ? 'แอดมิน (Admin)' : 'เจ้าหน้าที่ (Staff)'}
+            </span>
+          </div>
+          <button onclick="confirmDeleteUser('${u.username}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="ลบผู้ใช้">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function saveGsUrl() {
+      const url = document.getElementById('gs-url-input').value.trim();
+      appState.settings.gsUrl = url;
+      saveState();
+      showToast(url ? 'บันทึก Google Sheets Web App URL แล้ว' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว', 'success');
+    }
+
+    async function syncGoogleSheets(mode = 'pull', silent = false) {
+      const url = appState.settings.gsUrl;
+      if (!url) {
+        if (!silent) showToast('กรุณาตั้งค่า Google Apps Script URL ในเมนู "ตั้งค่า & Sheets" ก่อน', 'warning');
+        return;
+      }
+      try {
+        if (!silent) showToast(mode === 'pull' ? 'กำลังดึงข้อมูลจาก Google Sheets...' : 'กำลังส่งข้อมูลขึ้น Google Sheets...', 'info');
+        if (mode === 'push') {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(appState)
+          });
+          appState.settings.lastSync = new Date().toLocaleTimeString('th-TH');
+          saveState();
+          if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets เรียบร้อยแล้ว', 'success');
+        } else {
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && Array.isArray(data.items)) {
+            appState.items = data.items;
+            appState.transactions = data.transactions || [];
+            if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
+            appState.settings.lastSync = new Date().toLocaleTimeString('th-TH');
+            saveState();
+            refreshActiveView();
+            if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets สำเร็จ', 'success');
+          } else {
+            if (!silent) showToast('เชื่อมต่อสำเร็จ แต่ยังไม่มีข้อมูลใน Google Sheet (ลองกดส่งข้อมูลขึ้นก่อน)', 'warning');
+          }
+        }
+      } catch (err) {
+        if (!silent) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ ตรวจสอบ URL หรือสิทธิ์การเข้าถึง (Anyone)', 'error');
+      }
+    }
+
+    function handleAddUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('new-user-username').value.trim();
+      const password = document.getElementById('new-user-password').value.trim();
+      const name = document.getElementById('new-user-name').value.trim();
+      const role = document.getElementById('new-user-role').value;
+
+      if (appState.users.some(u => u.username === username)) {
+        showToast('ชื่อผู้ใช้งานนี้มีอยู่ในระบบแล้ว', 'error');
+        return;
+      }
+      appState.users.push({ username, password, name, role });
+      saveState(true);
+      e.target.reset();
+      renderSettings();
+      showToast(`เพิ่มผู้ใช้งาน ${name} เรียบร้อยแล้ว`, 'success');
+    }
+
+    function confirmDeleteUser(username) {
+      const target = appState.users.find(u => u.username === username);
+      if (!target) return;
+      const adminCount = appState.users.filter(u => u.role === 'admin').length;
+      if (target.role === 'admin' && adminCount <= 1) {
+        showToast('ไม่สามารถลบแอดมินคนสุดท้ายของระบบได้', 'error');
+        return;
+      }
+      openConfirmModal('ยืนยันการลบผู้ใช้งาน', `ต้องการลบบัญชี "${target.name}" (@${username}) ใช่หรือไม่?`, () => {
+        appState.users = appState.users.filter(u => u.username !== username);
+        saveState(true);
+        renderSettings();
+        showToast('ลบผู้ใช้งานเรียบร้อยแล้ว', 'info');
+      });
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_stock_watsakaeo_${getTodayISO()}.json`;
+      a.click();
+      showToast('สำรองข้อมูล JSON เรียบร้อยแล้ว', 'success');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.items || !parsed.users) throw new Error('Invalid format');
+          appState = parsed;
+          if (!appState.settings) appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '' };
+          if (!appState.settings.gsUrl) appState.settings.gsUrl = DEFAULT_GS_URL;
+          saveState();
+          refreshActiveView();
+          showToast('กู้คืนข้อมูลจากไฟล์สำรองเรียบร้อยแล้ว', 'success');
+        } catch (err) {
+          showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetData() {
+      openConfirmModal('รีเซ็ตข้อมูลเริ่มต้น', 'ข้อมูลที่แก้ไขทั้งหมดจะถูกล้างและกลับไปเป็นข้อมูลตั้งต้น 23 รายการ ยืนยันหรือไม่?', () => {
+        appState = buildInitialState();
+        saveState(true);
+        refreshActiveView();
+        showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+      });
+    }
+
+    function openGasCodeModal() {
+      document.getElementById('modal-gas').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function copyGasCode() {
+      const textarea = document.getElementById('gas-code-text');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('คัดลอกโค้ด Google Apps Script แล้ว', 'success');
+    }
+
+    // ==================== MODAL HELPERS ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function refreshActiveView() {
+      if (currentTab === 'dashboard') renderDashboard();
+      if (currentTab === 'inventory') renderInventory();
+      if (currentTab === 'labels') renderLabelsView();
+      if (currentTab === 'reports') renderReport();
+      if (currentTab === 'settings') renderSettings();
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      lucide.createIcons();
+
+      try {
+        const savedSession = sessionStorage.getItem(SESSION_KEY);
+        if (savedSession) {
+          currentUser = JSON.parse(savedSession);
+          enterApp();
+        }
+      } catch (err) {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    });
+  </script>
+</body>
+</html>
