@@ -332,9 +332,9 @@
             <p class="text-xs text-slate-400 mt-1">หน่วยนับรวมทุกหมวด</p>
           </div>
 
-          <div onclick="jumpToFilteredInventory('low')" class="cursor-pointer bg-white hover:shadow-md p-4 sm:p-5 rounded-2xl border border-amber-100 border-t-4 border-t-amber-400 shadow-sm transition">
+          <div onclick="jumpToFilteredInventory('low_or_out')" class="cursor-pointer bg-white hover:shadow-md p-4 sm:p-5 rounded-2xl border border-amber-100 border-t-4 border-t-amber-400 shadow-sm transition">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs sm:text-sm text-slate-600 font-semibold">ใกล้หมดสต็อก</span>
+              <span class="text-xs sm:text-sm text-slate-600 font-semibold">หมด / ใกล้หมดสต็อก</span>
               <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
                 <i data-lucide="alert-triangle" class="w-5 h-5"></i>
               </div>
@@ -433,7 +433,9 @@
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-brand-500 outline-none text-sm bg-white">
                 <option value="all">สถานะทั้งหมด</option>
                 <option value="normal">ปกติ</option>
+                <option value="out">หมดสต็อก (คงเหลือ 0)</option>
                 <option value="low">ใกล้หมดสต็อก (Low Stock)</option>
+                <option value="low_or_out">หมด / ใกล้หมดสต็อก</option>
                 <option value="expiring">ใกล้หมดอายุ (ภายใน 90 วัน)</option>
                 <option value="expired">หมดอายุแล้ว</option>
               </select>
@@ -1398,7 +1400,8 @@ function doPost(e) {
 
     function getItemStatusInfo(item) {
       const total = getItemTotalQty(item);
-      const isLowStock = total <= Number(item.minStock || 0);
+      const isOutOfStock = total <= 0;
+      const isLowStock = !isOutOfStock && total <= Number(item.minStock || 0);
       const activeExps = (item.lots || [])
         .filter(l => Number(l.qty) > 0 && l.exp)
         .map(l => l.exp)
@@ -1407,7 +1410,7 @@ function doPost(e) {
       const days = daysUntilExpiry(nearestExp);
       const isExpired = days !== null && days < 0;
       const isExpiringSoon = days !== null && days >= 0 && days <= EXPIRY_WARN_DAYS;
-      return { total, isLowStock, nearestExp, days, isExpired, isExpiringSoon };
+      return { total, isOutOfStock, isLowStock, nearestExp, days, isExpired, isExpiringSoon };
     }
 
     function showToast(message, type = 'info') {
@@ -1614,16 +1617,20 @@ function doPost(e) {
     // ==================== DASHBOARD & CHARTS ====================
     function renderDashboard() {
       let totalQty = 0;
-      let lowCount = 0;
+      let lowOrOutCount = 0;
       let expCount = 0;
+      const outItems = [];
       const lowItems = [];
       const expItems = [];
 
       appState.items.forEach(item => {
         const info = getItemStatusInfo(item);
         totalQty += info.total;
-        if (info.isLowStock) {
-          lowCount++;
+        if (info.isOutOfStock) {
+          lowOrOutCount++;
+          outItems.push(`${item.name} (หมดสต็อก)`);
+        } else if (info.isLowStock) {
+          lowOrOutCount++;
           lowItems.push(`${item.name} (เหลือ ${info.total} ${item.unit})`);
         }
         if (info.isExpired || info.isExpiringSoon) {
@@ -1634,7 +1641,7 @@ function doPost(e) {
 
       document.getElementById('kpi-total-items').textContent = appState.items.length.toLocaleString();
       document.getElementById('kpi-total-qty').textContent = totalQty.toLocaleString();
-      document.getElementById('kpi-low-stock').textContent = lowCount.toLocaleString();
+      document.getElementById('kpi-low-stock').textContent = lowOrOutCount.toLocaleString();
       document.getElementById('kpi-expiring').textContent = expCount.toLocaleString();
 
       const alertsBox = document.getElementById('dashboard-alerts');
@@ -1647,6 +1654,17 @@ function doPost(e) {
               <div><b>แจ้งเตือนวันหมดอายุ (${expItems.length} รายการ):</b> ${expItems.slice(0, 4).join(', ')}${expItems.length > 4 ? ' ...' : ''}</div>
             </div>
             <button onclick="jumpToFilteredInventory('expiring')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 transition">ดูรายการ</button>
+          </div>
+        `);
+      }
+      if (outItems.length > 0) {
+        alertHtml.push(`
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="package-x" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+              <div><b>แจ้งเตือนหมดสต็อก (${outItems.length} รายการ):</b> ${outItems.slice(0, 4).join(', ')}${outItems.length > 4 ? ' ...' : ''}</div>
+            </div>
+            <button onclick="jumpToFilteredInventory('out')" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shrink-0 transition">ดูรายการ</button>
           </div>
         `);
       }
@@ -1756,10 +1774,12 @@ function doPost(e) {
           if (!hay.includes(query)) return false;
         }
         const info = getItemStatusInfo(item);
+        if (statusFilter === 'out' && !info.isOutOfStock) return false;
         if (statusFilter === 'low' && !info.isLowStock) return false;
+        if (statusFilter === 'low_or_out' && !(info.isOutOfStock || info.isLowStock)) return false;
         if (statusFilter === 'expiring' && !(info.isExpiringSoon || info.isExpired)) return false;
         if (statusFilter === 'expired' && !info.isExpired) return false;
-        if (statusFilter === 'normal' && (info.isLowStock || info.isExpiringSoon || info.isExpired)) return false;
+        if (statusFilter === 'normal' && (info.isOutOfStock || info.isLowStock || info.isExpiringSoon || info.isExpired)) return false;
         return true;
       });
 
@@ -1777,9 +1797,11 @@ function doPost(e) {
         const badges = [];
         if (info.isExpired) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">หมดอายุแล้ว</span>`);
         else if (info.isExpiringSoon) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">ใกล้หมดอายุ (${info.days} วัน)</span>`);
-        if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
+        if (info.isOutOfStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">หมดสต็อก</span>`);
+        else if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
         if (badges.length === 0) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ปกติ</span>`);
 
+        const qtyColorClass = info.isOutOfStock ? 'text-red-600' : info.isLowStock ? 'text-amber-600' : 'text-slate-800';
         const expOrAsset = item.category === 'ครุภัณฑ์'
           ? `<div class="text-xs font-medium text-slate-700">รหัส: ${item.assetCode || '-'}</div><div class="text-[11px] text-slate-500">สภาพ: ${item.assetStatus || 'ปกติ'}</div>`
           : `<div class="text-xs font-medium text-slate-700">${formatThaiDate(info.nearestExp)}</div><div class="text-[11px] text-slate-400">${(item.lots || []).filter(l => l.qty > 0).length} ล็อตคงเหลือ</div>`;
@@ -1794,7 +1816,7 @@ function doPost(e) {
               </div>
             </td>
             <td class="py-3.5 px-4 text-right">
-              <div class="font-bold text-base ${info.isLowStock ? 'text-amber-600' : 'text-slate-800'}">${info.total.toLocaleString()} <span class="text-xs font-normal text-slate-500">${item.unit}</span></div>
+              <div class="font-bold text-base ${qtyColorClass}">${info.total.toLocaleString()} <span class="text-xs font-normal text-slate-500">${item.unit}</span></div>
               <div class="text-[11px] text-slate-400">ขั้นต่ำ: ${item.minStock}</div>
             </td>
             <td class="py-3.5 px-4">${expOrAsset}</td>
@@ -1820,8 +1842,11 @@ function doPost(e) {
         const badges = [];
         if (info.isExpired) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">หมดอายุแล้ว</span>`);
         else if (info.isExpiringSoon) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">ใกล้หมดอายุ (${info.days} วัน)</span>`);
-        if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
+        if (info.isOutOfStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">หมดสต็อก</span>`);
+        else if (info.isLowStock) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ใกล้หมดสต็อก</span>`);
         if (badges.length === 0) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ปกติ</span>`);
+
+        const cardQtyColor = info.isOutOfStock ? 'text-red-600' : info.isLowStock ? 'text-amber-600' : 'text-brand-700';
 
         return `
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
@@ -1834,7 +1859,7 @@ function doPost(e) {
                 </p>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-xl font-bold ${info.isLowStock ? 'text-amber-600' : 'text-brand-700'}">${info.total.toLocaleString()}</div>
+                <div class="text-xl font-bold ${cardQtyColor}">${info.total.toLocaleString()}</div>
                 <div class="text-[11px] text-slate-500">${item.unit} (ขั้นต่ำ ${item.minStock})</div>
               </div>
             </div>
@@ -2320,7 +2345,7 @@ function doPost(e) {
             'หน่วยนับ': i.unit,
             'จุดสั่งซื้อขั้นต่ำ': i.minStock,
             'วันหมดอายุใกล้สุด': formatThaiDate(info.nearestExp),
-            'สถานะ': info.isExpired ? 'หมดอายุแล้ว' : info.isExpiringSoon ? 'ใกล้หมดอายุ' : info.isLowStock ? 'ใกล้หมดสต็อก' : 'ปกติ'
+            'สถานะ': info.isExpired ? 'หมดอายุแล้ว' : info.isExpiringSoon ? 'ใกล้หมดอายุ' : info.isOutOfStock ? 'หมดสต็อก' : info.isLowStock ? 'ใกล้หมดสต็อก' : 'ปกติ'
           };
         });
         return { title: 'รายงานสรุปยอดคงเหลือทั้งหมด', rows };
@@ -2348,7 +2373,7 @@ function doPost(e) {
       const rows = appState.items
         .filter(i => cat === 'ทั้งหมด' || i.category === cat)
         .map(i => ({ item: i, info: getItemStatusInfo(i) }))
-        .filter(x => x.info.isLowStock || x.info.isExpiringSoon || x.info.isExpired)
+        .filter(x => x.info.isOutOfStock || x.info.isLowStock || x.info.isExpiringSoon || x.info.isExpired)
         .map((x, idx) => ({
           'ลำดับ': idx + 1,
           'หมวดหมู่': x.item.category,
@@ -2358,7 +2383,7 @@ function doPost(e) {
           'วันหมดอายุใกล้สุด': formatThaiDate(x.info.nearestExp),
           'สาเหตุแจ้งเตือน': [
             x.info.isExpired ? 'หมดอายุแล้ว' : x.info.isExpiringSoon ? `ใกล้หมดอายุ (${x.info.days} วัน)` : '',
-            x.info.isLowStock ? 'ใกล้หมดสต็อก' : ''
+            x.info.isOutOfStock ? 'หมดสต็อก' : x.info.isLowStock ? 'ใกล้หมดสต็อก' : ''
           ].filter(Boolean).join(', ')
         }));
       return { title: 'รายงานยาใกล้หมดอายุและใกล้หมดสต็อก', rows };
