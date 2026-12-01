@@ -733,8 +733,16 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-500 mb-1">ตั้งแต่ (สำหรับประวัติ)</label>
-            <input type="date" id="report-date-from" onchange="updateDateHint('report-date-from', 'hint-report-date-from'); renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-            <p id="hint-report-date-from" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
+            <div class="relative flex items-center">
+              <input type="text" id="report-date-from-display" placeholder="วว/ดด/ปปปป (พ.ศ.)"
+                onchange="syncFromThaiTextInput('report-date-from')"
+                class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500 bg-white" />
+              <div class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer overflow-hidden" title="เลือกจากปฏิทิน">
+                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <input type="date" id="report-date-from" onchange="syncFromNativeDateInput('report-date-from')"
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -920,9 +928,17 @@
             <input type="number" id="rec-qty" min="1" required placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับเข้า *</label>
-            <input type="date" id="rec-date" required onchange="updateDateHint('rec-date', 'hint-rec-date')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-            <p id="hint-rec-date" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับเข้า (พ.ศ.) *</label>
+            <div class="relative flex items-center">
+              <input type="text" id="rec-date-display" required placeholder="วว/ดด/ปปปป"
+                onchange="syncFromThaiTextInput('rec-date')"
+                class="w-full pl-3 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500 bg-white" />
+              <div class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer overflow-hidden" title="เลือกจากปฏิทิน">
+                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <input type="date" id="rec-date" onchange="syncFromNativeDateInput('rec-date')"
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+              </div>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -931,9 +947,17 @@
             <input type="text" id="rec-lot" placeholder="เช่น LOT-6911" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
-            <input type="date" id="rec-exp" onchange="updateDateHint('rec-exp', 'hint-rec-exp')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-            <p id="hint-rec-exp" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (พ.ศ.)</label>
+            <div class="relative flex items-center">
+              <input type="text" id="rec-exp-display" placeholder="วว/ดด/ปปปป"
+                onchange="syncFromThaiTextInput('rec-exp')"
+                class="w-full pl-3 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500 bg-white" />
+              <div class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer overflow-hidden" title="เลือกจากปฏิทิน">
+                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <input type="date" id="rec-exp" onchange="syncFromNativeDateInput('rec-exp')"
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+              </div>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -985,9 +1009,17 @@
             <input type="number" id="disp-qty" min="1" required placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่จ่ายออก *</label>
-            <input type="date" id="disp-date" required onchange="updateDateHint('disp-date', 'hint-disp-date')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
-            <p id="hint-disp-date" class="text-[11px] text-amber-700 font-medium mt-0.5"></p>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่จ่ายออก (พ.ศ.) *</label>
+            <div class="relative flex items-center">
+              <input type="text" id="disp-date-display" required placeholder="วว/ดด/ปปปป"
+                onchange="syncFromThaiTextInput('disp-date')"
+                class="w-full pl-3 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500 bg-white" />
+              <div class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer overflow-hidden" title="เลือกจากปฏิทิน">
+                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <input type="date" id="disp-date" onchange="syncFromNativeDateInput('disp-date')"
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+              </div>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1126,9 +1158,17 @@
               <input type="text" id="item-init-lot" placeholder="เช่น LOT-01" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
-              <input type="date" id="item-init-exp" onchange="updateDateHint('item-init-exp', 'hint-item-init-exp')" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
-              <p id="hint-item-init-exp" class="text-[11px] text-indigo-600 font-medium mt-0.5"></p>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันหมดอายุ (พ.ศ.)</label>
+              <div class="relative flex items-center">
+                <input type="text" id="item-init-exp-display" placeholder="วว/ดด/ปปปป"
+                  onchange="syncFromThaiTextInput('item-init-exp')"
+                  class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+                <div class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-500 cursor-pointer overflow-hidden" title="เลือกจากปฏิทิน">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  <input type="date" id="item-init-exp" onchange="syncFromNativeDateInput('item-init-exp')"
+                    class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1435,6 +1475,17 @@ function doPost(e) {
         return `${y}-${mo}-${day}`;
       }
       const s = String(val).trim();
+      // Match Thai short month format e.g. "1 ธ.ค. 2569"
+      const thaiMatch = s.match(/^(\d{1,2})\s+([^\s]+)\s+(\d{2,4})$/);
+      if (thaiMatch) {
+        const mIdx = THAI_MONTHS_SHORT.indexOf(thaiMatch[2]);
+        if (mIdx !== -1) {
+          let y = parseInt(thaiMatch[3], 10);
+          if (y < 100) y = 2500 + y - 543;
+          else if (y > 2400) y -= 543;
+          return `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(parseInt(thaiMatch[1], 10)).padStart(2, '0')}`;
+        }
+      }
       let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
       if (m) {
         let y = parseInt(m[1], 10);
@@ -1453,12 +1504,12 @@ function doPost(e) {
         }
         return `${y}-${mo}-${day}`;
       }
-      return s;
+      return '';
     }
 
     function formatThaiDate(dateStr, formatOverride = '') {
       if (!dateStr) return '-';
-      const iso = normalizeToISODate(dateStr);
+      const iso = normalizeToISODate(dateStr) || String(dateStr);
       const parts = iso.split('-');
       if (parts.length !== 3) return dateStr;
       let year = parseInt(parts[0], 10);
@@ -1478,15 +1529,42 @@ function doPost(e) {
       return `${dd}/${mm}/${beYear}`;
     }
 
-    function updateDateHint(inputId, hintId) {
-      const inputEl = document.getElementById(inputId);
-      const hintEl = document.getElementById(hintId);
-      if (!inputEl || !hintEl) return;
-      if (!inputEl.value) {
-        hintEl.textContent = '';
+    // Sync helpers for Thai BE Date Inputs (visible Thai text box + calendar picker)
+    function setThaiDateInput(baseId, isoVal) {
+      const nativeEl = document.getElementById(baseId);
+      const displayEl = document.getElementById(`${baseId}-display`);
+      const cleanIso = isoVal ? (normalizeToISODate(isoVal) || '') : '';
+      if (nativeEl) nativeEl.value = cleanIso;
+      if (displayEl) displayEl.value = cleanIso ? formatThaiDate(cleanIso) : '';
+    }
+
+    function syncFromNativeDateInput(baseId) {
+      const nativeEl = document.getElementById(baseId);
+      const displayEl = document.getElementById(`${baseId}-display`);
+      if (!nativeEl || !displayEl) return;
+      displayEl.value = nativeEl.value ? formatThaiDate(nativeEl.value) : '';
+      if (baseId === 'report-date-from') renderReport();
+    }
+
+    function syncFromThaiTextInput(baseId) {
+      const nativeEl = document.getElementById(baseId);
+      const displayEl = document.getElementById(`${baseId}-display`);
+      if (!nativeEl || !displayEl) return;
+      const raw = displayEl.value.trim();
+      if (!raw) {
+        nativeEl.value = '';
+        if (baseId === 'report-date-from') renderReport();
         return;
       }
-      hintEl.textContent = `พ.ศ.: ${formatThaiDate(inputEl.value, 'dd/mm/yyyy')} (${formatThaiDate(inputEl.value, 'thai_short')})`;
+      const iso = normalizeToISODate(raw);
+      if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        nativeEl.value = iso;
+        displayEl.value = formatThaiDate(iso);
+      } else {
+        showToast('กรุณากรอกวันที่เป็น วว/ดด/ปปปป (พ.ศ.) เช่น 31/12/2570', 'warning');
+        displayEl.value = nativeEl.value ? formatThaiDate(nativeEl.value) : '';
+      }
+      if (baseId === 'report-date-from') renderReport();
     }
 
     function daysUntilExpiry(expStr) {
@@ -1883,7 +1961,6 @@ function doPost(e) {
     }
 
     function renderInventory() {
-      // Update category tab styles
       document.querySelectorAll('.cat-tab').forEach(btn => {
         const active = btn.dataset.cat === invCategoryFilter;
         btn.className = `cat-tab px-3.5 py-1.5 rounded-xl text-sm font-semibold transition ${
@@ -2053,19 +2130,20 @@ function doPost(e) {
       sel.innerHTML = appState.items.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.category} - คงเหลือ ${getItemTotalQty(i)} ${escapeHtml(i.unit)})</option>`).join('');
       if (preselectItemId) sel.value = preselectItemId;
       document.getElementById('rec-qty').value = '';
-      document.getElementById('rec-date').value = getTodayISO();
+      setThaiDateInput('rec-date', getTodayISO());
       document.getElementById('rec-lot').value = '';
-      document.getElementById('rec-exp').value = '';
+      setThaiDateInput('rec-exp', '');
       document.getElementById('rec-source').value = 'ห้องยา PCU';
       document.getElementById('rec-recorder').value = currentUser ? currentUser.name : '';
       document.getElementById('rec-note').value = '';
-      updateDateHint('rec-date', 'hint-rec-date');
-      updateDateHint('rec-exp', 'hint-rec-exp');
       openModal('modal-receive');
     }
 
     function submitReceive(e) {
       e.preventDefault();
+      syncFromThaiTextInput('rec-date');
+      syncFromThaiTextInput('rec-exp');
+
       const itemId = document.getElementById('rec-item-id').value;
       const qty = parseInt(document.getElementById('rec-qty').value, 10);
       const date = document.getElementById('rec-date').value || getTodayISO();
@@ -2132,11 +2210,10 @@ function doPost(e) {
         sel.value = preselectItemId;
       }
       document.getElementById('disp-qty').value = '';
-      document.getElementById('disp-date').value = getTodayISO();
+      setThaiDateInput('disp-date', getTodayISO());
       document.getElementById('disp-target').value = 'พระอาพาธ';
       document.getElementById('disp-recorder').value = currentUser ? currentUser.name : '';
       document.getElementById('disp-note').value = '';
-      updateDateHint('disp-date', 'hint-disp-date');
       populateDispenseLots();
       openModal('modal-dispense');
     }
@@ -2162,6 +2239,8 @@ function doPost(e) {
 
     function submitDispense(e) {
       e.preventDefault();
+      syncFromThaiTextInput('disp-date');
+
       const itemId = document.getElementById('disp-item-id').value;
       const lotId = document.getElementById('disp-lot-id').value;
       const qty = parseInt(document.getElementById('disp-qty').value, 10);
@@ -2268,6 +2347,7 @@ function doPost(e) {
       }
       document.getElementById('form-item').reset();
       document.getElementById('item-edit-id').value = editId;
+      setThaiDateInput('item-init-exp', '');
 
       if (editId) {
         const item = appState.items.find(i => i.id === editId);
@@ -2288,7 +2368,6 @@ function doPost(e) {
         document.getElementById('new-item-initial-stock').classList.remove('hidden');
       }
 
-      updateDateHint('item-init-exp', 'hint-item-init-exp');
       toggleAssetFields();
       openModal('modal-item');
     }
@@ -2296,6 +2375,7 @@ function doPost(e) {
     function submitItemForm(e) {
       e.preventDefault();
       if (!isAdmin()) return;
+      syncFromThaiTextInput('item-init-exp');
 
       const editId = document.getElementById('item-edit-id').value;
       const category = document.getElementById('item-category').value;
@@ -2531,7 +2611,7 @@ function doPost(e) {
         <div class="p-3 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <p class="font-bold text-slate-800 truncate">${escapeHtml(item.drugName)} <span class="text-brand-600">(${item.copies} ดวง)</span></p>
-            <p class="text-slate-500 truncate">Exp: ${escapeHtml(item.exp)} • ขนาด ${item.size} ซม.</p>
+            <p class="text-slate-500 truncate">หมดอายุ: ${escapeHtml(item.exp)} • ขนาด ${item.size} ซม.</p>
           </div>
           <button onclick="removeLabelFromQueue(${idx})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold shrink-0">ลบ</button>
         </div>
@@ -2901,6 +2981,7 @@ function doPost(e) {
     function saveDateFormatSetting() {
       const fmt = document.getElementById('setting-date-format').value;
       appState.settings.dateFormat = fmt;
+      syncFromNativeDateInput('report-date-from');
       saveState(true);
       refreshActiveView();
       showToast('อัปเดตรูปแบบการแสดงวันที่ทั้งระบบเรียบร้อย', 'success');
@@ -2934,6 +3015,7 @@ function doPost(e) {
               remote.settings = remote.settings || {};
               remote.settings.gsUrl = url;
               remote.settings.lastSync = new Date().toLocaleTimeString('th-TH');
+              if (!remote.settings.dateFormat) remote.settings.dateFormat = 'dd/mm/yyyy';
               appState = remote;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
               updateConnectionBadge();
@@ -2981,7 +3063,7 @@ function doPost(e) {
           if (!parsed || !Array.isArray(parsed.items)) throw new Error('Invalid');
           appState = parsed;
           if (!appState.settings || !appState.settings.gsUrl) {
-            appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '' };
+            appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '', dateFormat: 'dd/mm/yyyy' };
           }
           saveState(true);
           refreshActiveView();
