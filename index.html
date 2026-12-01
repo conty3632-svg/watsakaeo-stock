@@ -606,10 +606,21 @@
               <!-- Custom Size Inputs -->
               <div id="lbl-custom-size-row" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">ความกว้าง (มม.)</label>
+                  <input type="number" id="lbl-custom-w" min="30" max="200" value="75" oninput="onLabelSettingsChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">ความสูง (มม.)</label>
+                  <input type="number" id="lbl-custom-h" min="20" max="200" value="60" oninput="onLabelSettingsChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">เว้นหัวด้านบน รพ. (มม.)</label>
-                  <input type="number" id="lbl-top-margin" min="0" max="35" value="11" oninput="onLabelSettingsChange()"
+                  <input type="number" id="lbl-top-margin" min="0" max="35" value="9" oninput="onLabelSettingsChange()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
                 </div>
                 <div>
@@ -1341,7 +1352,7 @@ function doPost(e) {
   <script>
     const STORAGE_KEY = 'watsakaeo_stock_app_v1';
     const SESSION_KEY = 'watsakaeo_session_v1';
-    const LABEL_PREFS_KEY = 'watsakaeo_label_prefs_v1';
+    const LABEL_PREFS_KEY = 'watsakaeo_label_prefs_v2';
     const EXPIRY_WARN_DAYS = 90;
 
     // Embedded Google Sheets Web App URL (กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง)
@@ -2700,7 +2711,8 @@ function doPost(e) {
       const userScale = data.fontScale && data.fontScale !== 'auto' ? parseFloat(data.fontScale) : 1;
       const finalScale = data.fontScale && data.fontScale !== 'auto' ? Math.max(0.65, areaFactor * userScale) : autoScale;
 
-      const headerPt = (9.5 * finalScale).toFixed(1);
+      const headerPt = (8.8 * finalScale).toFixed(1);
+      const expPt = (11.8 * finalScale).toFixed(1);
       const titlePt = (14.5 * finalScale).toFixed(1);
       const bodyPt = (11.5 * finalScale).toFixed(1);
       const usagePt = (12.0 * finalScale).toFixed(1);
@@ -2720,24 +2732,24 @@ function doPost(e) {
         <div class="${borderClass} bg-white ${forPrint ? 'text-black' : 'rounded-lg text-slate-900'} flex flex-col box-border overflow-hidden"
              style="width:${data.widthMm}mm; height:${data.heightMm}mm; color:#000000;">
           ${topReserveHtml}
-          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:1.8mm 3mm 2.8mm 3mm;">
+          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:0.6mm 3mm 2.5mm 3mm;">
             ${!data.hideHeader ? `
-              <div class="flex items-center justify-between gap-1" style="border-bottom:1.2px solid #000000; padding-bottom:1mm; margin-bottom:1.2mm; font-size:${headerPt}pt; line-height:1.2;">
-                <span class="font-bold truncate">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-                <span class="font-semibold shrink-0">หมดอายุ: <b class="font-bold">${escapeHtml(data.exp)}</b></span>
+              <div class="flex items-baseline justify-between gap-1" style="border-bottom:1.2px solid #000000; padding-bottom:0.8mm; margin-bottom:0.8mm; line-height:1.18;">
+                <span class="font-bold truncate" style="font-size:${headerPt}pt;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
+                <span class="font-bold shrink-0" style="font-size:${expPt}pt; letter-spacing:0.15px;">หมดอายุ: ${escapeHtml(data.exp)}</span>
               </div>
             ` : `
-              <div class="flex items-center justify-end" style="padding-bottom:0.8mm; font-size:${headerPt}pt; line-height:1.2;">
-                <span class="font-semibold">หมดอายุ: <b class="font-bold">${escapeHtml(data.exp)}</b></span>
+              <div class="flex items-center justify-end" style="padding-bottom:0.6mm; line-height:1.18;">
+                <span class="font-bold" style="font-size:${expPt}pt; letter-spacing:0.15px;">หมดอายุ: ${escapeHtml(data.exp)}</span>
               </div>
             `}
-            <div class="flex-1 flex flex-col justify-center overflow-hidden" style="gap:1.2mm;">
+            <div class="flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.1mm; padding-top:0.3mm;">
               <div class="font-bold" style="font-size:${titlePt}pt; line-height:1.18;">${escapeHtml(data.drugName)}</div>
               ${data.patientName ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:1.25;"><b class="font-bold">ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
               <div class="font-medium" style="font-size:${bodyPt}pt; line-height:1.28;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
               <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.28;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
             </div>
-            ${data.warning ? `<div class="font-bold" style="margin-top:1.2mm; padding-top:1mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
+            ${data.warning ? `<div class="font-bold" style="margin-top:1mm; padding-top:0.8mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
           </div>
         </div>
       `;
