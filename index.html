@@ -140,17 +140,40 @@
         padding: 0 !important;
         margin: 0 !important;
       }
+      body.print-labels-mode #label-print-area.thermal-roll-mode {
+        display: block !important;
+        gap: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.print-labels-mode #label-print-area.thermal-roll-mode .sticker-card-print {
+        margin: 0 !important;
+        border-radius: 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      body.print-labels-mode #label-print-area.thermal-roll-mode .sticker-card-print:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
       .sticker-card-print {
         break-inside: avoid !important;
         page-break-inside: avoid !important;
-        border: 1px solid #334155 !important;
         background: #ffffff !important;
         color: #000000 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+      .sticker-card-print.with-border {
+        border: 1px solid #334155 !important;
+      }
+      .sticker-card-print.no-border {
+        border: none !important;
+      }
     }
   </style>
+  <!-- Dynamic @page style for Thermal Label Printer (ZD230) vs A4 -->
+  <style id="dynamic-print-page-style"></style>
 </head>
 <body class="bg-gradient-to-br from-teal-50 via-sky-50 to-amber-50/40 min-h-screen text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
 
@@ -481,7 +504,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-800">สร้างและพิมพ์สติ๊กเกอร์ฉลากยา</h1>
-            <p class="text-xs sm:text-sm text-slate-500">เลือกยาจากคลัง แก้ไขวิธีกินยา สรรพคุณ และวันหมดอายุได้ตามต้องการ พร้อมพิมพ์ลงกระดาษสติ๊กเกอร์</p>
+            <p class="text-xs sm:text-sm text-slate-500">รองรับเครื่องพิมพ์สติ๊กเกอร์ม้วน (Zebra ZD230) กำหนดขนาดได้อิสระ และพิมพ์ลงกระดาษสติ๊กเกอร์ A4</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="printLabels('single')"
@@ -512,7 +535,7 @@
                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อตเพื่อดึงวันหมดอายุ</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อต (ดึงวันหมดอายุอัตโนมัติ)</label>
                 <select id="lbl-lot-select" onchange="onLabelLotSelect()"
                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
               </div>
@@ -520,66 +543,112 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อยา (แสดงบนฉลาก) *</label>
-                <input type="text" id="lbl-drug-name" oninput="updateLabelPreview()" placeholder="เช่น PARACETAMOL 500 mg"
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-brand-500" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อยาที่แสดงบนฉลาก *</label>
+                <input type="text" id="lbl-drug-name" oninput="updateLabelPreview()" placeholder="ชื่อยา"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้รับยา / พระอาพาธ (เว้นว่างได้)</label>
-                <input type="text" id="lbl-patient-name" oninput="updateLabelPreview()" placeholder="เช่น พระ..."
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้รับยา / พระอาพาธ (ไม่บังคับ)</label>
+                <input type="text" id="lbl-patient-name" oninput="updateLabelPreview()" placeholder="เช่น พระสมชาย (เว้นว่างได้)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">สรรพคุณ (สั้นๆ) *</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สรรพคุณ / ข้อบ่งใช้</label>
               <input type="text" id="lbl-indication" oninput="updateLabelPreview()" placeholder="เช่น บรรเทาปวด ลดไข้"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีกินยา / วิธีใช้ *</label>
-              <textarea id="lbl-usage" rows="3" oninput="updateLabelPreview()" placeholder="เช่น รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชั่วโมง เมื่อมีอาการปวดหรือมีไข้"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีรับประทาน / วิธีใช้ยา</label>
+              <textarea id="lbl-usage" rows="2" oninput="updateLabelPreview()" placeholder="เช่น รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชม. เมื่อมีอาการ"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (พ.ศ.)</label>
-                <input type="text" id="lbl-exp" oninput="updateLabelPreview()" placeholder="เช่น 30/11/2570 หรือ 30/11/70"
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุบนฉลาก (พ.ศ.)</label>
+                <input type="text" id="lbl-exp" oninput="updateLabelPreview()" placeholder="เช่น 30/11/2570"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">คำเตือนสั้นๆ (ถ้ามี)</label>
-                <input type="text" id="lbl-warning" oninput="updateLabelPreview()" placeholder="เช่น ยานี้ทำให้ง่วงซึม / ยาใช้ภายนอก"
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">คำเตือนเพิ่มเติม (ไม่บังคับ)</label>
+                <input type="text" id="lbl-warning" oninput="updateLabelPreview()" placeholder="เช่น ยานี้ทำให้ง่วงซึม"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
             </div>
 
-            <!-- Print Size, Date Format & Copies -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดสติ๊กเกอร์</label>
-                <select id="lbl-size" onchange="updateLabelPreview()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
-                  <option value="8x5">8 x 5 ซม. (มาตรฐานซองยา)</option>
-                  <option value="7x4">7 x 4 ซม. (ขนาดกลาง)</option>
-                  <option value="6x3.5">6 x 3.5 ซม. (ขนาดเล็ก)</option>
-                </select>
+            <!-- Print Size, Printer Mode, Top Margin & Copies -->
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">ประเภทเครื่องพิมพ์</label>
+                  <select id="lbl-printer-mode" onchange="onLabelSettingsChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                    <option value="thermal" selected>เครื่องพิมพ์ฉลากม้วน (Zebra ZD230)</option>
+                    <option value="a4">กระดาษสติ๊กเกอร์แผ่น A4 (หลายดวง/แผ่น)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดสติ๊กเกอร์ (กว้าง x สูง)</label>
+                  <select id="lbl-size" onchange="onLabelSizeChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                    <option value="75x60" selected>75 x 60 มม. (Zebra ZD230)</option>
+                    <option value="80x50">80 x 50 มม. (มาตรฐานซองยา)</option>
+                    <option value="70x40">70 x 40 มม. (ขนาดกลาง)</option>
+                    <option value="60x35">60 x 35 มม. (ขนาดเล็ก)</option>
+                    <option value="custom">กำหนดขนาดเอง (มม.)</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบวันที่บนฉลาก</label>
-                <select id="lbl-date-format" onchange="onLabelLotSelect()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
-                  <option value="dd/mm/yyyy">วว/ดด/ปปปป (เช่น 30/11/2570)</option>
-                  <option value="dd/mm/yy">วว/ดด/ปป (เช่น 30/11/70)</option>
-                  <option value="thai_short">วัน เดือน ปี พ.ศ. (เช่น 30 พ.ย. 2570)</option>
-                </select>
+
+              <!-- Custom Size Inputs -->
+              <div id="lbl-custom-size-row" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ความกว้าง (มม.)</label>
+                  <input type="number" id="lbl-custom-w" min="30" max="150" value="75" oninput="onLabelSettingsChange()"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ความสูง (มม.)</label>
+                  <input type="number" id="lbl-custom-h" min="20" max="150" value="60" oninput="onLabelSettingsChange()"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนดวงที่พิมพ์</label>
-                <input type="number" id="lbl-copies" min="1" max="24" value="1"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">เว้นหัวด้านบน รพ. (มม.)</label>
+                  <input type="number" id="lbl-top-margin" min="0" max="35" value="12" oninput="onLabelSettingsChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบวันที่บนฉลาก</label>
+                  <select id="lbl-date-format" onchange="onLabelLotSelect()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                    <option value="dd/mm/yyyy">วว/ดด/ปปปป (เช่น 30/11/2570)</option>
+                    <option value="dd/mm/yy">วว/ดด/ปป (เช่น 30/11/70)</option>
+                    <option value="thai_short">วัน เดือน ปี พ.ศ. (เช่น 30 พ.ย. 2570)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนดวงที่พิมพ์</label>
+                  <input type="number" id="lbl-copies" min="1" max="50" value="1"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                </div>
+              </div>
+
+              <!-- Optional Checkboxes for Pre-printed Hospital Stickers -->
+              <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs text-slate-700">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="lbl-hide-header" onchange="onLabelSettingsChange()" class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                  <span>ซ่อนชื่อวัดด้านบน (กรณีสติ๊กเกอร์มีหัว รพ. พิมพ์ไว้แล้ว)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="lbl-hide-border" checked onchange="onLabelSettingsChange()" class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                  <span>ไม่พิมพ์เส้นกรอบสี่เหลี่ยมรอบนอก</span>
+                </label>
               </div>
             </div>
 
@@ -604,12 +673,12 @@
                   <i data-lucide="eye" class="w-4 h-4 text-brand-600"></i>
                   ตัวอย่างสติ๊กเกอร์ฉลากยา (Preview)
                 </h3>
-                <span id="lbl-size-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">8 x 5 ซม.</span>
+                <span id="lbl-size-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">75 x 60 มม.</span>
               </div>
               <div class="bg-slate-100/80 p-6 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center overflow-x-auto">
                 <div id="lbl-live-preview"></div>
               </div>
-              <p class="text-[11px] text-slate-500 text-center">รองรับทั้งเครื่องพิมพ์สติ๊กเกอร์ความร้อน (Thermal) และกระดาษสติ๊กเกอร์ A4 ทั่วไป</p>
+              <p class="text-[11px] text-slate-500 text-center">รองรับทั้งเครื่องพิมพ์สติ๊กเกอร์ม้วน (Zebra ZD230) และกระดาษสติ๊กเกอร์ A4 ทั่วไป</p>
             </div>
 
             <!-- Print Queue Card -->
@@ -617,7 +686,7 @@
               <div class="flex items-center justify-between">
                 <div>
                   <h3 class="font-bold text-slate-800 text-sm">คิวพิมพ์รวมแผ่น (<span id="lbl-queue-count">0</span> ดวง)</h3>
-                  <p class="text-xs text-slate-500">เพิ่มยาหลายตัวเพื่อสั่งพิมพ์ลงกระดาษ A4 แผ่นเดียวกันได้</p>
+                  <p class="text-xs text-slate-500">เพิ่มยาหลายตัวเพื่อสั่งพิมพ์ต่อเนื่อง (ZD230) หรือพิมพ์ลงกระดาษ A4 แผ่นเดียวกันได้</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <button onclick="clearLabelQueue()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">ล้างคิว</button>
@@ -705,7 +774,7 @@
               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
             </button>
-            <button onclick="window.print()"
+            <button onclick="printA4Report()"
               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">
               <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์รายงาน (A4)
             </button>
@@ -1272,6 +1341,7 @@ function doPost(e) {
   <script>
     const STORAGE_KEY = 'watsakaeo_stock_app_v1';
     const SESSION_KEY = 'watsakaeo_session_v1';
+    const LABEL_PREFS_KEY = 'watsakaeo_label_prefs_v1';
     const EXPIRY_WARN_DAYS = 90;
 
     // Embedded Google Sheets Web App URL (กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง)
@@ -1475,7 +1545,6 @@ function doPost(e) {
         return `${y}-${mo}-${day}`;
       }
       const s = String(val).trim();
-      // Match Thai short month format e.g. "1 ธ.ค. 2569"
       const thaiMatch = s.match(/^(\d{1,2})\s+([^\s]+)\s+(\d{2,4})$/);
       if (thaiMatch) {
         const mIdx = THAI_MONTHS_SHORT.indexOf(thaiMatch[2]);
@@ -1647,7 +1716,6 @@ function doPost(e) {
       const btn = document.getElementById('login-submit-btn');
       let found = appState.users.find(u => u.username === username && u.password === password);
 
-      // If not found locally (e.g. brand new device), pull latest users from Google Sheets first
       if (!found && appState.settings && appState.settings.gsUrl) {
         if (btn) {
           btn.disabled = true;
@@ -1702,7 +1770,6 @@ function doPost(e) {
       renderNavigation();
       switchTab('dashboard');
 
-      // Auto-sync latest data from Google Sheets silently on login
       if (appState.settings && appState.settings.gsUrl) {
         syncGoogleSheets('pull', true);
       }
@@ -2475,6 +2542,48 @@ function doPost(e) {
     }
 
     // ==================== MEDICATION LABELS (พิมพ์ฉลากยา) ====================
+    function loadLabelPrefs() {
+      try {
+        const raw = localStorage.getItem(LABEL_PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.printerMode) document.getElementById('lbl-printer-mode').value = p.printerMode;
+        if (p.size) document.getElementById('lbl-size').value = p.size;
+        if (p.customW) document.getElementById('lbl-custom-w').value = p.customW;
+        if (p.customH) document.getElementById('lbl-custom-h').value = p.customH;
+        if (p.topMarginMm !== undefined) document.getElementById('lbl-top-margin').value = p.topMarginMm;
+        if (p.hideHeader !== undefined) document.getElementById('lbl-hide-header').checked = p.hideHeader;
+        if (p.hideBorder !== undefined) document.getElementById('lbl-hide-border').checked = p.hideBorder;
+        document.getElementById('lbl-custom-size-row').classList.toggle('hidden', p.size !== 'custom');
+      } catch (e) {}
+    }
+
+    function saveLabelPrefs() {
+      try {
+        const prefs = {
+          printerMode: document.getElementById('lbl-printer-mode').value,
+          size: document.getElementById('lbl-size').value,
+          customW: parseFloat(document.getElementById('lbl-custom-w').value) || 75,
+          customH: parseFloat(document.getElementById('lbl-custom-h').value) || 60,
+          topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
+          hideHeader: document.getElementById('lbl-hide-header').checked,
+          hideBorder: document.getElementById('lbl-hide-border').checked
+        };
+        localStorage.setItem(LABEL_PREFS_KEY, JSON.stringify(prefs));
+      } catch (e) {}
+    }
+
+    function onLabelSizeChange() {
+      const sizeVal = document.getElementById('lbl-size').value;
+      document.getElementById('lbl-custom-size-row').classList.toggle('hidden', sizeVal !== 'custom');
+      onLabelSettingsChange();
+    }
+
+    function onLabelSettingsChange() {
+      saveLabelPrefs();
+      updateLabelPreview();
+    }
+
     function openLabelForItem(itemId) {
       switchTab('labels');
       const sel = document.getElementById('lbl-item-select');
@@ -2485,6 +2594,7 @@ function doPost(e) {
     }
 
     function renderLabelsView() {
+      loadLabelPrefs();
       const sel = document.getElementById('lbl-item-select');
       const drugItems = appState.items.filter(i => i.category === 'ยา' || i.category === 'เวชภัณฑ์มิใช่ยา');
       const prevVal = sel.value;
@@ -2538,6 +2648,22 @@ function doPost(e) {
     }
 
     function getCurrentLabelData() {
+      const size = document.getElementById('lbl-size').value || '75x60';
+      const presets = {
+        '75x60': { w: 75, h: 60 },
+        '80x50': { w: 80, h: 50 },
+        '70x40': { w: 70, h: 40 },
+        '60x35': { w: 60, h: 35 }
+      };
+      let widthMm = 75, heightMm = 60;
+      if (size === 'custom') {
+        widthMm = Math.max(30, parseFloat(document.getElementById('lbl-custom-w').value) || 75);
+        heightMm = Math.max(20, parseFloat(document.getElementById('lbl-custom-h').value) || 60);
+      } else if (presets[size]) {
+        widthMm = presets[size].w;
+        heightMm = presets[size].h;
+      }
+
       return {
         drugName: document.getElementById('lbl-drug-name').value.trim() || '-',
         patientName: document.getElementById('lbl-patient-name').value.trim(),
@@ -2545,40 +2671,63 @@ function doPost(e) {
         usage: document.getElementById('lbl-usage').value.trim() || '-',
         exp: document.getElementById('lbl-exp').value.trim() || '-',
         warning: document.getElementById('lbl-warning').value.trim(),
-        size: document.getElementById('lbl-size').value || '8x5',
+        size,
+        widthMm,
+        heightMm,
+        topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
+        printerMode: document.getElementById('lbl-printer-mode').value || 'thermal',
+        hideHeader: document.getElementById('lbl-hide-header').checked,
+        hideBorder: document.getElementById('lbl-hide-border').checked,
         copies: Math.max(1, parseInt(document.getElementById('lbl-copies').value, 10) || 1)
       };
     }
 
     function buildStickerHtml(data, forPrint = false) {
-      const dims = {
-        '8x5': { w: '80mm', h: '50mm', title: 'text-sm', body: 'text-xs', small: 'text-[10px]' },
-        '7x4': { w: '70mm', h: '40mm', title: 'text-xs', body: 'text-[11px]', small: 'text-[9px]' },
-        '6x3.5': { w: '60mm', h: '35mm', title: 'text-[11px]', body: 'text-[10px]', small: 'text-[8.5px]' }
-      }[data.size] || { w: '80mm', h: '50mm', title: 'text-sm', body: 'text-xs', small: 'text-[10px]' };
+      const isCompact = data.heightMm <= 40 || data.widthMm <= 65;
+      const titleClass = isCompact ? 'text-[11px]' : 'text-[13px]';
+      const bodyClass = isCompact ? 'text-[10px]' : 'text-[11.5px]';
+      const smallClass = isCompact ? 'text-[8.5px]' : 'text-[10px]';
+
+      const borderClass = forPrint
+        ? (data.hideBorder ? 'sticker-card-print no-border' : 'sticker-card-print with-border')
+        : 'shadow-md border border-slate-300';
+
+      const topReserveHtml = data.topMarginMm > 0
+        ? (forPrint
+          ? `<div style="height:${data.topMarginMm}mm; flex-shrink:0;"></div>`
+          : `<div style="height:${data.topMarginMm}mm; flex-shrink:0;" class="border-b border-dashed border-amber-300 bg-amber-50/70 flex items-center justify-center text-[10px] text-amber-700 font-medium">พื้นที่เว้นหัว รพ. (${data.topMarginMm} มม.)</div>`)
+        : '';
 
       return `
-        <div class="${forPrint ? 'sticker-card-print' : 'shadow-md border border-slate-300'} bg-white rounded-lg p-2.5 flex flex-col justify-between box-border overflow-hidden"
-             style="width:${dims.w}; min-height:${dims.h};">
-          <div class="border-b border-slate-800 pb-1 mb-1 flex items-center justify-between gap-1">
-            <span class="font-bold text-emerald-800 ${dims.small} leading-tight">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-            <span class="text-slate-600 ${dims.small} shrink-0">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
+        <div class="${borderClass} bg-white ${forPrint ? '' : 'rounded-lg'} flex flex-col box-border overflow-hidden"
+             style="width:${data.widthMm}mm; height:${data.heightMm}mm;">
+          ${topReserveHtml}
+          <div class="flex-1 flex flex-col justify-between px-2.5 py-1.5 overflow-hidden">
+            ${!data.hideHeader ? `
+              <div class="border-b border-slate-800 pb-0.5 mb-1 flex items-center justify-between gap-1">
+                <span class="font-bold text-slate-900 ${smallClass} leading-tight truncate">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
+                <span class="text-slate-700 ${smallClass} shrink-0">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
+              </div>
+            ` : `
+              <div class="flex items-center justify-end pb-0.5">
+                <span class="text-slate-700 ${smallClass}">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
+              </div>
+            `}
+            <div class="flex-1 space-y-0.5 overflow-hidden">
+              <div class="font-bold text-slate-900 ${titleClass} leading-tight">${escapeHtml(data.drugName)}</div>
+              ${data.patientName ? `<div class="${smallClass} text-slate-800"><b>ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
+              <div class="${bodyClass} text-slate-800 leading-snug"><b>สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
+              <div class="${bodyClass} text-slate-900 leading-snug"><b>วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
+            </div>
+            ${data.warning ? `<div class="mt-0.5 pt-0.5 border-t border-dashed border-slate-400 text-slate-900 font-semibold ${smallClass}">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
           </div>
-          <div class="flex-1 space-y-0.5">
-            <div class="font-bold text-slate-900 ${dims.title} leading-tight">${escapeHtml(data.drugName)}</div>
-            ${data.patientName ? `<div class="${dims.small} text-slate-700"><b>ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
-            <div class="${dims.body} text-slate-800 leading-snug"><b>สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
-            <div class="${dims.body} text-slate-900 leading-snug"><b>วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
-          </div>
-          ${data.warning ? `<div class="mt-1 pt-0.5 border-t border-dashed border-slate-300 text-rose-700 font-semibold ${dims.small}">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
         </div>
       `;
     }
 
     function updateLabelPreview() {
       const data = getCurrentLabelData();
-      const sizeLabels = { '8x5': '8 x 5 ซม.', '7x4': '7 x 4 ซม.', '6x3.5': '6 x 3.5 ซม.' };
-      document.getElementById('lbl-size-badge').textContent = sizeLabels[data.size] || '8 x 5 ซม.';
+      document.getElementById('lbl-size-badge').textContent = `${data.widthMm} x ${data.heightMm} มม. (เว้นบน ${data.topMarginMm} มม.)`;
       document.getElementById('lbl-live-preview').innerHTML = buildStickerHtml(data, false);
     }
 
@@ -2611,19 +2760,61 @@ function doPost(e) {
         <div class="p-3 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <p class="font-bold text-slate-800 truncate">${escapeHtml(item.drugName)} <span class="text-brand-600">(${item.copies} ดวง)</span></p>
-            <p class="text-slate-500 truncate">หมดอายุ: ${escapeHtml(item.exp)} • ขนาด ${item.size} ซม.</p>
+            <p class="text-slate-500 truncate">หมดอายุ: ${escapeHtml(item.exp)} • ขนาด ${item.widthMm}x${item.heightMm} มม. (เว้นบน ${item.topMarginMm} มม.)</p>
           </div>
           <button onclick="removeLabelFromQueue(${idx})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold shrink-0">ลบ</button>
         </div>
       `).join('');
     }
 
+    function printA4Report() {
+      const dynStyle = document.getElementById('dynamic-print-page-style');
+      if (dynStyle) dynStyle.textContent = '';
+      document.body.classList.remove('print-labels-mode');
+      window.print();
+    }
+
     function printLabels(mode) {
       const area = document.getElementById('label-print-area');
+      const dynStyle = document.getElementById('dynamic-print-page-style');
       const itemsToPrint = mode === 'queue' ? labelQueue : [getCurrentLabelData()];
       if (itemsToPrint.length === 0) {
         showToast('ไม่มีรายการในคิวพิมพ์', 'warning');
         return;
+      }
+
+      const first = itemsToPrint[0];
+      const isThermal = (document.getElementById('lbl-printer-mode').value || 'thermal') === 'thermal';
+
+      if (isThermal) {
+        area.classList.add('thermal-roll-mode');
+        if (dynStyle) {
+          dynStyle.textContent = `
+            @media print {
+              @page {
+                size: ${first.widthMm}mm ${first.heightMm}mm !important;
+                margin: 0mm !important;
+              }
+              html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: ${first.widthMm}mm !important;
+              }
+            }
+          `;
+        }
+      } else {
+        area.classList.remove('thermal-roll-mode');
+        if (dynStyle) {
+          dynStyle.textContent = `
+            @media print {
+              @page {
+                size: A4 portrait !important;
+                margin: 10mm !important;
+              }
+            }
+          `;
+        }
       }
 
       let html = '';
@@ -2638,7 +2829,9 @@ function doPost(e) {
       window.print();
       setTimeout(() => {
         document.body.classList.remove('print-labels-mode');
-      }, 500);
+        area.classList.remove('thermal-roll-mode');
+        if (dynStyle) dynStyle.textContent = '';
+      }, 600);
     }
 
     // ==================== EXCEL IMPORT (ADMIN) ====================
@@ -2813,7 +3006,6 @@ function doPost(e) {
         return { title: 'รายงานประวัติรับเข้า-จ่ายออก (Stock Card)', headers: ['วันที่', 'รายการ', 'แหล่งที่มา/ผู้รับ', 'รับเข้า', 'จ่ายออก', 'คงเหลือ', 'Lot / Exp', 'ผู้บันทึก'], rows };
       }
 
-      // alerts
       const rows = appState.items
         .filter(i => cat === 'ทั้งหมด' || i.category === cat)
         .filter(i => {
@@ -3126,7 +3318,6 @@ function doPost(e) {
         }
       } catch (e) {}
 
-      // Pre-sync users silently on login screen so new devices can log in immediately
       const statusEl = document.getElementById('login-sync-status');
       if (appState.settings && appState.settings.gsUrl) {
         if (statusEl) statusEl.textContent = 'กำลังเชื่อมต่อฐานข้อมูล Google Sheets...';
