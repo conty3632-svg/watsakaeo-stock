@@ -2714,34 +2714,35 @@ function doPost(e) {
       const headerPt = (9.8 * finalScale).toFixed(1);
       const expPt = (11.5 * finalScale).toFixed(1);
       const titlePt = (14.5 * finalScale).toFixed(1);
+      const indicationPt = (13.2 * finalScale).toFixed(1);
       const bodyPt = (11.5 * finalScale).toFixed(1);
-      const usagePt = (12.0 * finalScale).toFixed(1);
+      const usagePt = (12.2 * finalScale).toFixed(1);
       const warnPt = (10.0 * finalScale).toFixed(1);
 
       const borderClass = forPrint
-        ? (data.hideBorder ? 'sticker-card-print no-border' : 'sticker-card-print with-border')
-        : 'shadow-md border border-slate-300';
+        ? `sticker-card-print ${data.hideBorder ? 'no-border' : 'with-border'}`
+        : `rounded-lg shadow-md border ${data.hideBorder ? 'border-slate-300' : 'border-slate-700'}`;
 
-      const topReserveHtml = data.topMarginMm > 0
+      const topSpacerHtml = data.topMarginMm > 0
         ? (forPrint
           ? `<div style="height:${data.topMarginMm}mm; flex-shrink:0;"></div>`
-          : `<div style="height:${data.topMarginMm}mm; flex-shrink:0;" class="border-b border-dashed border-amber-300 bg-amber-50/70 flex items-center justify-center text-[10px] text-amber-700 font-medium">พื้นที่เว้นหัว รพ. (${data.topMarginMm} มม.)</div>`)
+          : `<div style="height:${data.topMarginMm}mm; flex-shrink:0;" class="bg-amber-50/90 border-b border-dashed border-amber-300 flex items-center justify-center text-[10px] font-semibold text-amber-800">พื้นที่เว้นหัว รพ. (${data.topMarginMm} มม.)</div>`)
+        : '';
+
+      const headerHtml = !data.hideHeader
+        ? `<div class="font-bold" style="font-size:${headerPt}pt; line-height:1.2; padding-bottom:0.8mm; margin-bottom:0.8mm; border-bottom:1.5px solid #000000;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</div>`
         : '';
 
       return `
-        <div class="${borderClass} bg-white ${forPrint ? 'text-black' : 'rounded-lg text-slate-900'} flex flex-col box-border overflow-hidden"
-             style="width:${data.widthMm}mm; height:${data.heightMm}mm; color:#000000;">
-          ${topReserveHtml}
-          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:0.6mm 3mm 2.5mm 3mm;">
-            ${!data.hideHeader ? `
-              <div class="flex items-center justify-between" style="border-bottom:1.2px solid #000000; padding-bottom:0.8mm; margin-bottom:0.8mm; line-height:1.18;">
-                <span class="font-bold" style="font-size:${headerPt}pt;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-              </div>
-            ` : ''}
+        <div class="${borderClass} flex flex-col overflow-hidden bg-white text-black"
+          style="width:${data.widthMm}mm; height:${data.heightMm}mm; box-sizing:border-box;">
+          ${topSpacerHtml}
+          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:1.5mm 3mm 2.2mm 3mm;">
+            ${headerHtml}
             <div class="flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.0mm; padding-top:0.3mm;">
               <div class="font-bold" style="font-size:${titlePt}pt; line-height:1.18;">${escapeHtml(data.drugName)}</div>
               ${data.patientName ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:1.25;"><b class="font-bold">ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
-              <div class="font-medium" style="font-size:${bodyPt}pt; line-height:1.26;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
+              <div class="font-semibold" style="font-size:${indicationPt}pt; line-height:1.24;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
               <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.26;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
             </div>
             <div style="margin-top:0.8mm;">
