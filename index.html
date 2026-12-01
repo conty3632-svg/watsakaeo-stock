@@ -2711,8 +2711,8 @@ function doPost(e) {
       const userScale = data.fontScale && data.fontScale !== 'auto' ? parseFloat(data.fontScale) : 1;
       const finalScale = data.fontScale && data.fontScale !== 'auto' ? Math.max(0.65, areaFactor * userScale) : autoScale;
 
-      const headerPt = (8.8 * finalScale).toFixed(1);
-      const expPt = (11.8 * finalScale).toFixed(1);
+      const headerPt = (9.8 * finalScale).toFixed(1);
+      const expPt = (11.5 * finalScale).toFixed(1);
       const titlePt = (14.5 * finalScale).toFixed(1);
       const bodyPt = (11.5 * finalScale).toFixed(1);
       const usagePt = (12.0 * finalScale).toFixed(1);
@@ -2734,22 +2734,20 @@ function doPost(e) {
           ${topReserveHtml}
           <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:0.6mm 3mm 2.5mm 3mm;">
             ${!data.hideHeader ? `
-              <div class="flex items-baseline justify-between gap-1" style="border-bottom:1.2px solid #000000; padding-bottom:0.8mm; margin-bottom:0.8mm; line-height:1.18;">
-                <span class="font-bold truncate" style="font-size:${headerPt}pt;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-                <span class="font-bold shrink-0" style="font-size:${expPt}pt; letter-spacing:0.15px;">หมดอายุ: ${escapeHtml(data.exp)}</span>
+              <div class="flex items-center justify-between" style="border-bottom:1.2px solid #000000; padding-bottom:0.8mm; margin-bottom:0.8mm; line-height:1.18;">
+                <span class="font-bold" style="font-size:${headerPt}pt;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
               </div>
-            ` : `
-              <div class="flex items-center justify-end" style="padding-bottom:0.6mm; line-height:1.18;">
-                <span class="font-bold" style="font-size:${expPt}pt; letter-spacing:0.15px;">หมดอายุ: ${escapeHtml(data.exp)}</span>
-              </div>
-            `}
-            <div class="flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.1mm; padding-top:0.3mm;">
+            ` : ''}
+            <div class="flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.0mm; padding-top:0.3mm;">
               <div class="font-bold" style="font-size:${titlePt}pt; line-height:1.18;">${escapeHtml(data.drugName)}</div>
               ${data.patientName ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:1.25;"><b class="font-bold">ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
-              <div class="font-medium" style="font-size:${bodyPt}pt; line-height:1.28;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
-              <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.28;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
+              <div class="font-medium" style="font-size:${bodyPt}pt; line-height:1.26;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
+              <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.26;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
             </div>
-            ${data.warning ? `<div class="font-bold" style="margin-top:1mm; padding-top:0.8mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
+            <div style="margin-top:0.8mm;">
+              <div class="font-bold text-right" style="font-size:${expPt}pt; line-height:1.2; letter-spacing:0.15px; padding-bottom:0.6mm;">หมดอายุ: ${escapeHtml(data.exp)}</div>
+              ${data.warning ? `<div class="font-bold" style="padding-top:0.8mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
+            </div>
           </div>
         </div>
       `;
