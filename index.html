@@ -606,22 +606,22 @@
               <!-- Custom Size Inputs -->
               <div id="lbl-custom-size-row" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ความกว้าง (มม.)</label>
-                  <input type="number" id="lbl-custom-w" min="30" max="150" value="75" oninput="onLabelSettingsChange()"
-                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ความสูง (มม.)</label>
-                  <input type="number" id="lbl-custom-h" min="20" max="150" value="60" oninput="onLabelSettingsChange()"
-                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">เว้นหัวด้านบน รพ. (มม.)</label>
-                  <input type="number" id="lbl-top-margin" min="0" max="35" value="12" oninput="onLabelSettingsChange()"
+                  <input type="number" id="lbl-top-margin" min="0" max="35" value="11" oninput="onLabelSettingsChange()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดตัวอักษร</label>
+                  <select id="lbl-font-scale" onchange="onLabelSettingsChange()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                    <option value="auto" selected>อัตโนมัติ (พอดีฉลาก)</option>
+                    <option value="0.9">เล็กลง (-10%)</option>
+                    <option value="1.0">มาตรฐาน (100%)</option>
+                    <option value="1.15">ใหญ่ขึ้น (+15%)</option>
+                    <option value="1.3">ใหญ่พิเศษ (+30%)</option>
+                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบวันที่บนฉลาก</label>
@@ -2552,6 +2552,7 @@ function doPost(e) {
         if (p.customW) document.getElementById('lbl-custom-w').value = p.customW;
         if (p.customH) document.getElementById('lbl-custom-h').value = p.customH;
         if (p.topMarginMm !== undefined) document.getElementById('lbl-top-margin').value = p.topMarginMm;
+        if (p.fontScale && document.getElementById('lbl-font-scale')) document.getElementById('lbl-font-scale').value = p.fontScale;
         if (p.hideHeader !== undefined) document.getElementById('lbl-hide-header').checked = p.hideHeader;
         if (p.hideBorder !== undefined) document.getElementById('lbl-hide-border').checked = p.hideBorder;
         document.getElementById('lbl-custom-size-row').classList.toggle('hidden', p.size !== 'custom');
@@ -2566,6 +2567,7 @@ function doPost(e) {
           customW: parseFloat(document.getElementById('lbl-custom-w').value) || 75,
           customH: parseFloat(document.getElementById('lbl-custom-h').value) || 60,
           topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
+          fontScale: document.getElementById('lbl-font-scale') ? document.getElementById('lbl-font-scale').value : 'auto',
           hideHeader: document.getElementById('lbl-hide-header').checked,
           hideBorder: document.getElementById('lbl-hide-border').checked
         };
@@ -2675,6 +2677,7 @@ function doPost(e) {
         widthMm,
         heightMm,
         topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
+        fontScale: document.getElementById('lbl-font-scale') ? document.getElementById('lbl-font-scale').value : 'auto',
         printerMode: document.getElementById('lbl-printer-mode').value || 'thermal',
         hideHeader: document.getElementById('lbl-hide-header').checked,
         hideBorder: document.getElementById('lbl-hide-border').checked,
@@ -2683,10 +2686,25 @@ function doPost(e) {
     }
 
     function buildStickerHtml(data, forPrint = false) {
-      const isCompact = data.heightMm <= 40 || data.widthMm <= 65;
-      const titleClass = isCompact ? 'text-[11px]' : 'text-[13px]';
-      const bodyClass = isCompact ? 'text-[10px]' : 'text-[11.5px]';
-      const smallClass = isCompact ? 'text-[8.5px]' : 'text-[10px]';
+      // คำนวณขนาดตัวอักษรให้พอดีกับพื้นที่ฉลากจริง (ทั้งขนาดสติ๊กเกอร์และความยาวข้อความ)
+      const usableH = Math.max(18, data.heightMm - data.topMarginMm);
+      const areaFactor = Math.min(data.widthMm / 75, usableH / 48);
+      const totalChars = (data.drugName || '').length + (data.indication || '').length + (data.usage || '').length + (data.patientName || '').length + (data.warning || '').length;
+
+      let autoScale = Math.max(0.68, Math.min(1.18, areaFactor));
+      if (totalChars > 170) autoScale *= 0.80;
+      else if (totalChars > 130) autoScale *= 0.88;
+      else if (totalChars > 95) autoScale *= 0.95;
+      else if (totalChars < 60 && usableH >= 42) autoScale *= 1.08;
+
+      const userScale = data.fontScale && data.fontScale !== 'auto' ? parseFloat(data.fontScale) : 1;
+      const finalScale = data.fontScale && data.fontScale !== 'auto' ? Math.max(0.65, areaFactor * userScale) : autoScale;
+
+      const headerPt = (9.5 * finalScale).toFixed(1);
+      const titlePt = (14.5 * finalScale).toFixed(1);
+      const bodyPt = (11.5 * finalScale).toFixed(1);
+      const usagePt = (12.0 * finalScale).toFixed(1);
+      const warnPt = (10.0 * finalScale).toFixed(1);
 
       const borderClass = forPrint
         ? (data.hideBorder ? 'sticker-card-print no-border' : 'sticker-card-print with-border')
@@ -2699,27 +2717,27 @@ function doPost(e) {
         : '';
 
       return `
-        <div class="${borderClass} bg-white ${forPrint ? '' : 'rounded-lg'} flex flex-col box-border overflow-hidden"
-             style="width:${data.widthMm}mm; height:${data.heightMm}mm;">
+        <div class="${borderClass} bg-white ${forPrint ? 'text-black' : 'rounded-lg text-slate-900'} flex flex-col box-border overflow-hidden"
+             style="width:${data.widthMm}mm; height:${data.heightMm}mm; color:#000000;">
           ${topReserveHtml}
-          <div class="flex-1 flex flex-col justify-between px-2.5 py-1.5 overflow-hidden">
+          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:1.8mm 3mm 2.8mm 3mm;">
             ${!data.hideHeader ? `
-              <div class="border-b border-slate-800 pb-0.5 mb-1 flex items-center justify-between gap-1">
-                <span class="font-bold text-slate-900 ${smallClass} leading-tight truncate">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-                <span class="text-slate-700 ${smallClass} shrink-0">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
+              <div class="flex items-center justify-between gap-1" style="border-bottom:1.2px solid #000000; padding-bottom:1mm; margin-bottom:1.2mm; font-size:${headerPt}pt; line-height:1.2;">
+                <span class="font-bold truncate">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
+                <span class="font-semibold shrink-0">หมดอายุ: <b class="font-bold">${escapeHtml(data.exp)}</b></span>
               </div>
             ` : `
-              <div class="flex items-center justify-end pb-0.5">
-                <span class="text-slate-700 ${smallClass}">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
+              <div class="flex items-center justify-end" style="padding-bottom:0.8mm; font-size:${headerPt}pt; line-height:1.2;">
+                <span class="font-semibold">หมดอายุ: <b class="font-bold">${escapeHtml(data.exp)}</b></span>
               </div>
             `}
-            <div class="flex-1 space-y-0.5 overflow-hidden">
-              <div class="font-bold text-slate-900 ${titleClass} leading-tight">${escapeHtml(data.drugName)}</div>
-              ${data.patientName ? `<div class="${smallClass} text-slate-800"><b>ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
-              <div class="${bodyClass} text-slate-800 leading-snug"><b>สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
-              <div class="${bodyClass} text-slate-900 leading-snug"><b>วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
+            <div class="flex-1 flex flex-col justify-center overflow-hidden" style="gap:1.2mm;">
+              <div class="font-bold" style="font-size:${titlePt}pt; line-height:1.18;">${escapeHtml(data.drugName)}</div>
+              ${data.patientName ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:1.25;"><b class="font-bold">ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
+              <div class="font-medium" style="font-size:${bodyPt}pt; line-height:1.28;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
+              <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.28;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
             </div>
-            ${data.warning ? `<div class="mt-0.5 pt-0.5 border-t border-dashed border-slate-400 text-slate-900 font-semibold ${smallClass}">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
+            ${data.warning ? `<div class="font-bold" style="margin-top:1.2mm; padding-top:1mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
           </div>
         </div>
       `;
