@@ -545,8 +545,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
-                <input type="text" id="lbl-exp" oninput="updateLabelPreview()" placeholder="เช่น 30/11/2570"
+                <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (พ.ศ.)</label>
+                <input type="text" id="lbl-exp" oninput="updateLabelPreview()" placeholder="เช่น 30/11/2570 หรือ 30/11/70"
                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
               </div>
               <div>
@@ -556,8 +556,8 @@
               </div>
             </div>
 
-            <!-- Print Size & Copies -->
-            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <!-- Print Size, Date Format & Copies -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดสติ๊กเกอร์</label>
                 <select id="lbl-size" onchange="updateLabelPreview()"
@@ -565,6 +565,15 @@
                   <option value="8x5">8 x 5 ซม. (มาตรฐานซองยา)</option>
                   <option value="7x4">7 x 4 ซม. (ขนาดกลาง)</option>
                   <option value="6x3.5">6 x 3.5 ซม. (ขนาดเล็ก)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบวันที่บนฉลาก</label>
+                <select id="lbl-date-format" onchange="onLabelLotSelect()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+                  <option value="dd/mm/yyyy">วว/ดด/ปปปป (เช่น 30/11/2570)</option>
+                  <option value="dd/mm/yy">วว/ดด/ปป (เช่น 30/11/70)</option>
+                  <option value="thai_short">วัน เดือน ปี พ.ศ. (เช่น 30 พ.ย. 2570)</option>
                 </select>
               </div>
               <div>
@@ -645,7 +654,7 @@
             <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
           </div>
           <h3 class="font-semibold text-slate-800 mb-1">เลือกไฟล์ Excel หรือ CSV ที่ต้องการนำเข้า</h3>
-          <p class="text-xs text-slate-500 mb-4">คอลัมน์มาตรฐาน: หมวดหมู่, ชื่อรายการ, หน่วยนับ, แหล่งที่มา, จำนวนรับเข้า, Lot, Exp (YYYY-MM-DD), ขั้นต่ำ, หมายเหตุ</p>
+          <p class="text-xs text-slate-500 mb-4">คอลัมน์มาตรฐาน: หมวดหมู่, ชื่อรายการ, หน่วยนับ, แหล่งที่มา, จำนวนรับเข้า, Lot, Exp (dd/mm/yyyy พ.ศ. หรือ YYYY-MM-DD), ขั้นต่ำ, หมายเหตุ</p>
           <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
           <label for="excel-file-input"
             class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
@@ -724,7 +733,8 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-500 mb-1">ตั้งแต่ (สำหรับประวัติ)</label>
-            <input type="date" id="report-date-from" onchange="renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <input type="date" id="report-date-from" onchange="updateDateHint('report-date-from', 'hint-report-date-from'); renderReport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <p id="hint-report-date-from" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
           </div>
         </div>
 
@@ -807,77 +817,99 @@
               <i data-lucide="cloud-upload" class="w-4 h-4"></i> ส่งข้อมูลปัจจุบันขึ้น Sheets
             </button>
           </div>
+
+          <!-- Global Date Display Format Setting -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-slate-800">รูปแบบการแสดงวันที่ทั้งระบบ (พ.ศ.)</h4>
+              <p class="text-xs text-slate-500">เลือกให้แสดงเป็น วว/ดด/ปปปป, วว/ดด/ปป หรือ วัน เดือน ปี พ.ศ.</p>
+            </div>
+            <select id="setting-date-format" onchange="saveDateFormatSetting()"
+              class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+              <option value="dd/mm/yyyy">dd/mm/yyyy พ.ศ. (เช่น 01/12/2569)</option>
+              <option value="dd/mm/yy">dd/mm/yy พ.ศ. ย่อ (เช่น 01/12/69)</option>
+              <option value="thai_short">วัน เดือน ปี พ.ศ. (เช่น 1 ธ.ค. 2569)</option>
+            </select>
+          </div>
         </div>
 
         <!-- User Management Card -->
         <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
             <div>
-              <h3 class="font-bold text-slate-800">จัดการบัญชีผู้ใช้งาน</h3>
-              <p class="text-xs text-slate-500">เพิ่ม/ลบ ผู้ใช้งาน กดปุ่มรูปตาเพื่อดูรหัสผ่าน หรือกดรูปกุญแจเพื่อเปลี่ยนรหัสผ่าน</p>
+              <h3 class="font-bold text-slate-800">จัดการบัญชีผู้ใช้งาน (แอดมิน / เจ้าหน้าที่)</h3>
+              <p class="text-xs text-slate-500">เพิ่มบัญชี ลบบัญชี กดดูรหัสผ่าน หรือเปลี่ยนรหัสผ่านได้ทันที</p>
             </div>
           </div>
 
-          <!-- Add User Form -->
-          <form id="add-user-form" onsubmit="handleAddUser(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3.5 rounded-xl">
-            <input type="text" id="new-user-username" required placeholder="Username" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
-            <input type="text" id="new-user-password" required placeholder="รหัสผ่าน" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
-            <input type="text" id="new-user-name" required placeholder="ชื่อที่แสดง (ผู้บันทึก)" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
-            <select id="new-user-role" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none">
-              <option value="staff">เจ้าหน้าที่ (Staff)</option>
-              <option value="admin">แอดมิน (Admin)</option>
+          <div id="user-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
+
+          <form id="add-user-form" onsubmit="handleAddUser(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100">
+            <input type="text" id="new-user-username" required placeholder="Username"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <input type="text" id="new-user-password" required placeholder="Password"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <input type="text" id="new-user-name" required placeholder="ชื่อแสดงผล"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <select id="new-user-role" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+              <option value="staff">เจ้าหน้าที่</option>
+              <option value="admin">แอดมิน</option>
             </select>
-            <button type="submit" class="py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
-              + เพิ่มผู้ใช้
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+              + เพิ่มบัญชี
             </button>
           </form>
-
-          <!-- User List -->
-          <div id="user-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
         </div>
 
         <!-- Backup & Reset Card -->
         <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <div>
-            <h3 class="font-bold text-slate-800">สำรองข้อมูลและรีเซ็ตระบบ</h3>
-            <p class="text-xs text-slate-500">ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อเก็บสำรอง หรือกู้คืนข้อมูลจากไฟล์เดิม</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="database-backup" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-800">สำรองข้อมูล / กู้คืน / รีเซ็ตระบบ</h3>
+              <p class="text-xs text-slate-500">ส่งออกเป็นไฟล์ JSON เพื่อเก็บสำรองไว้ในคอมพิวเตอร์หรือ Google Drive</p>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2.5">
-            <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
               <i data-lucide="download" class="w-4 h-4"></i> สำรองข้อมูล (Export JSON)
             </button>
-            <input type="file" id="json-restore-input" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
-            <label for="json-restore-input" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-sm font-semibold transition">
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-semibold transition">
               <i data-lucide="upload" class="w-4 h-4"></i> กู้คืนข้อมูล (Import JSON)
+              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
             </label>
-            <button onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-sm font-semibold transition">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตเป็นข้อมูลตั้งต้น
+            <button onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-semibold transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตข้อมูลตั้งต้น
             </button>
           </div>
         </div>
       </section>
-
     </main>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.04)]"></nav>
+    <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
   </div>
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Modal: Receive Stock (+ รับเข้า) -->
-  <div id="modal-receive" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-brand-50/50">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-            <i data-lucide="arrow-down-to-line" class="w-5 h-5"></i>
+  <!-- Modal: Receive Stock -->
+  <div id="modal-receive" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
           </div>
-          <h3 class="font-bold text-slate-800 text-base sm:text-lg">รับเข้าสต็อก (Receive Stock)</h3>
+          <h3 class="font-bold text-slate-800 text-base">รับเข้าสต็อก</h3>
         </div>
         <button onclick="closeModal('modal-receive')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="form-receive" onsubmit="submitReceive(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+      <form onsubmit="submitReceive(event)" class="p-5 space-y-3.5 overflow-y-auto">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกรายการ *</label>
           <select id="rec-item-id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500"></select>
@@ -889,7 +921,8 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับเข้า *</label>
-            <input type="date" id="rec-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <input type="date" id="rec-date" required onchange="updateDateHint('rec-date', 'hint-rec-date')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <p id="hint-rec-date" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -899,24 +932,25 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
-            <input type="date" id="rec-exp" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <input type="date" id="rec-exp" onchange="updateDateHint('rec-exp', 'hint-rec-exp')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <p id="hint-rec-exp" class="text-[11px] text-teal-600 font-medium mt-0.5"></p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">แหล่งที่มา *</label>
-            <input type="text" id="rec-source" required value="ห้องยา PCU" placeholder="เช่น ห้องยา PCU, ผู้บริจาค" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">แหล่งที่มา</label>
+            <input type="text" id="rec-source" placeholder="เช่น ห้องยา PCU, ผู้บริจาค" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก *</label>
-            <input type="text" id="rec-recorder" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:border-brand-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก</label>
+            <input type="text" id="rec-recorder" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
-          <input type="text" id="rec-note" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          <input type="text" id="rec-note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
         </div>
-        <div class="pt-2 flex gap-2">
+        <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-receive')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">บันทึกรับเข้า</button>
         </div>
@@ -924,29 +958,26 @@
     </div>
   </div>
 
-  <!-- Modal: Dispense Stock (- จ่ายออก FEFO) -->
-  <div id="modal-dispense" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center">
-            <i data-lucide="arrow-up-from-line" class="w-5 h-5"></i>
+  <!-- Modal: Dispense Stock -->
+  <div id="modal-dispense" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
           </div>
-          <div>
-            <h3 class="font-bold text-slate-800 text-base sm:text-lg">จ่ายออกสต็อก (FEFO)</h3>
-            <p class="text-[11px] text-amber-700">ระบบแนะนำล็อตที่หมดอายุเร็วที่สุดก่อนอัตโนมัติ</p>
-          </div>
+          <h3 class="font-bold text-slate-800 text-base">จ่ายออกสต็อก (FEFO)</h3>
         </div>
         <button onclick="closeModal('modal-dispense')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="form-dispense" onsubmit="submitDispense(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+      <form onsubmit="submitDispense(event)" class="p-5 space-y-3.5 overflow-y-auto">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกรายการ *</label>
           <select id="disp-item-id" required onchange="populateDispenseLots()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-amber-500"></select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อตที่จะจ่าย (เรียงตามวันหมดอายุก่อน - FEFO) *</label>
-          <select id="disp-lot-id" required class="w-full px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm outline-none focus:border-amber-500"></select>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกล็อตที่จ่ายออก (เรียงวันหมดอายุใกล้สุดก่อน) *</label>
+          <select id="disp-lot-id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-amber-500"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -955,56 +986,55 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่จ่ายออก *</label>
-            <input type="date" id="disp-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            <input type="date" id="disp-date" required onchange="updateDateHint('disp-date', 'hint-disp-date')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            <p id="hint-disp-date" class="text-[11px] text-amber-700 font-medium mt-0.5"></p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้รับ / วัตถุประสงค์ *</label>
-            <input type="text" id="disp-target" required value="พระอาพาธ" placeholder="เช่น พระอาพาธ, ทำแผล" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้รับ / วัตถุประสงค์</label>
+            <input type="text" id="disp-target" placeholder="เช่น พระอาพาธ" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก *</label>
-            <input type="text" id="disp-recorder" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:border-amber-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้บันทึก</label>
+            <input type="text" id="disp-recorder" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
-          <input type="text" id="disp-note" placeholder="ระบุเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          <input type="text" id="disp-note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
         </div>
-        <div class="pt-2 flex gap-2">
+        <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-dispense')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">ยืนยันจ่ายออก</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">บันทึกจ่ายออก</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Stock Card History -->
-  <div id="modal-stockcard" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+  <!-- Modal: Stock Card -->
+  <div id="modal-stockcard" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-sky-50/70">
         <div>
-          <h3 id="sc-title" class="font-bold text-slate-800 text-base sm:text-lg">Stock Card</h3>
-          <p id="sc-subtitle" class="text-xs text-slate-500"></p>
+          <h3 id="sc-title" class="font-bold text-slate-800 text-base">Stock Card</h3>
+          <p id="sc-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('modal-stockcard')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('modal-stockcard')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-        <!-- Active Lots Breakdown -->
+      <div class="p-4 space-y-4 overflow-y-auto">
         <div>
-          <h4 class="text-xs font-bold text-slate-500 uppercase mb-2">ล็อตคงเหลือในคลัง (Active Lots)</h4>
+          <p class="text-xs font-semibold text-slate-500 mb-2">ล็อตคงเหลือในคลังปัจจุบัน</p>
           <div id="sc-lots" class="flex flex-wrap gap-2"></div>
         </div>
-        <!-- History Table -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
                 <th class="py-2.5 px-3">วันที่</th>
                 <th class="py-2.5 px-3">รายการ / แหล่งที่มา</th>
-                <th class="py-2.5 px-3 text-right text-brand-700">รับเข้า</th>
-                <th class="py-2.5 px-3 text-right text-amber-700">จ่ายออก</th>
+                <th class="py-2.5 px-3 text-right">จน.รับ</th>
+                <th class="py-2.5 px-3 text-right">จน.จ่าย</th>
                 <th class="py-2.5 px-3 text-right">คงเหลือ</th>
                 <th class="py-2.5 px-3">Lot / Exp</th>
                 <th class="py-2.5 px-3">ผู้บันทึก</th>
@@ -1019,51 +1049,57 @@
   </div>
 
   <!-- Modal: Add / Edit Item (Admin Only) -->
-  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gold-50/60">
-        <h3 id="item-modal-title" class="font-bold text-slate-800 text-base sm:text-lg">เพิ่มรายการใหม่</h3>
+  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/70">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="package-plus" class="w-4 h-4"></i>
+          </div>
+          <h3 id="item-modal-title" class="font-bold text-slate-800 text-base">เพิ่มรายการใหม่</h3>
+        </div>
         <button onclick="closeModal('modal-item')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="form-item" onsubmit="submitItemForm(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+      <form id="form-item" onsubmit="submitItemForm(event)" class="p-5 space-y-3.5 overflow-y-auto">
         <input type="hidden" id="item-edit-id" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่ *</label>
-          <select id="item-category" onchange="toggleAssetFields()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
-            <option value="ยา">ยา</option>
-            <option value="เวชภัณฑ์มิใช่ยา">เวชภัณฑ์มิใช่ยา</option>
-            <option value="ครุภัณฑ์">ครุภัณฑ์</option>
-          </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่ *</label>
+            <select id="item-category" onchange="toggleAssetFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
+              <option value="ยา">ยา</option>
+              <option value="เวชภัณฑ์มิใช่ยา">เวชภัณฑ์มิใช่ยา</option>
+              <option value="ครุภัณฑ์">ครุภัณฑ์</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ *</label>
+            <input type="text" id="item-unit" required placeholder="เช่น เม็ด, ขวด, เครื่อง" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรายการ *</label>
-          <input type="text" id="item-name" required placeholder="เช่น PARACETAMOL 500 mg" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+          <input type="text" id="item-name" required placeholder="ระบุชื่อยา เวชภัณฑ์ หรือครุภัณฑ์" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ *</label>
-            <input type="text" id="item-unit" required placeholder="เช่น เม็ด, ขวด, หลอด, เครื่อง" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">จุดแจ้งเตือนใกล้หมด (Min Stock)</label>
-            <input type="number" id="item-min" min="0" value="2" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">จุดแจ้งเตือนใกล้หมดสต็อก (Min Stock)</label>
+          <input type="number" id="item-min" min="0" value="2" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
         </div>
-        <!-- Asset Specific Fields -->
+
         <div id="asset-fields" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสครุภัณฑ์</label>
-            <input type="text" id="item-asset-code" placeholder="เช่น EQ-003" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none" />
+            <input type="text" id="item-asset-code" placeholder="เช่น EQ-003" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะครุภัณฑ์</label>
-            <select id="item-asset-status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none">
+            <select id="item-asset-status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
               <option value="ปกติ">ปกติ</option>
               <option value="ชำรุด">ชำรุด</option>
               <option value="ส่งซ่อม">ส่งซ่อม</option>
             </select>
           </div>
         </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
           <input type="text" id="item-note" placeholder="รายละเอียดเพิ่มเติม" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
@@ -1076,29 +1112,30 @@
           </p>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนรับเข้าตั้งต้น</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนรับเข้าครั้งแรก</label>
               <input type="number" id="item-init-qty" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">แหล่งที่มา</label>
-              <input type="text" id="item-init-source" value="ห้องยา PCU" placeholder="เช่น ห้องยา PCU" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+              <input type="text" id="item-init-source" placeholder="ห้องยา PCU" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">เลขล็อต (Lot No.)</label>
-              <input type="text" id="item-init-lot" placeholder="เช่น LOT-6911" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+              <input type="text" id="item-init-lot" placeholder="เช่น LOT-01" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันหมดอายุ (Exp.)</label>
-              <input type="date" id="item-init-exp" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+              <input type="date" id="item-init-exp" onchange="updateDateHint('item-init-exp', 'hint-item-init-exp')" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500" />
+              <p id="hint-item-init-exp" class="text-[11px] text-indigo-600 font-medium mt-0.5"></p>
             </div>
           </div>
         </div>
 
-        <div class="pt-2 flex gap-2">
+        <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-item')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-semibold shadow-sm transition">บันทึกข้อมูล</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">บันทึกข้อมูล</button>
         </div>
       </form>
     </div>
@@ -1335,7 +1372,8 @@ function doPost(e) {
         ],
         settings: {
           gsUrl: DEFAULT_GS_URL,
-          lastSync: ''
+          lastSync: '',
+          dateFormat: 'dd/mm/yyyy'
         },
         items,
         transactions
@@ -1350,11 +1388,12 @@ function doPost(e) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.users)) {
             appState = parsed;
-            if (!appState.settings) appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '' };
+            if (!appState.settings) appState.settings = { gsUrl: DEFAULT_GS_URL, lastSync: '', dateFormat: 'dd/mm/yyyy' };
             if (!appState.settings.gsUrl) {
               appState.settings.gsUrl = DEFAULT_GS_URL;
               saveState();
             }
+            if (!appState.settings.dateFormat) appState.settings.dateFormat = 'dd/mm/yyyy';
             if (!Array.isArray(appState.transactions)) appState.transactions = [];
             return;
           }
@@ -1375,6 +1414,8 @@ function doPost(e) {
     }
 
     // ==================== DATE & STOCK HELPERS ====================
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
     function getTodayISO() {
       const d = new Date();
       const y = d.getFullYear();
@@ -1383,19 +1424,75 @@ function doPost(e) {
       return `${y}-${m}-${day}`;
     }
 
-    function formatThaiDate(dateStr) {
+    function normalizeToISODate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number' && !isNaN(val) && val > 20000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        let y = d.getUTCFullYear();
+        if (y > 2400) y -= 543;
+        const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${mo}-${day}`;
+      }
+      const s = String(val).trim();
+      let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+      if (m) {
+        let y = parseInt(m[1], 10);
+        if (y > 2400) y -= 543;
+        return `${y}-${String(parseInt(m[2], 10)).padStart(2, '0')}-${String(parseInt(m[3], 10)).padStart(2, '0')}`;
+      }
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+      if (m) {
+        const day = String(parseInt(m[1], 10)).padStart(2, '0');
+        const mo = String(parseInt(m[2], 10)).padStart(2, '0');
+        let y = parseInt(m[3], 10);
+        if (y < 100) {
+          y = y >= 50 ? (2500 + y - 543) : (2000 + y);
+        } else if (y > 2400) {
+          y -= 543;
+        }
+        return `${y}-${mo}-${day}`;
+      }
+      return s;
+    }
+
+    function formatThaiDate(dateStr, formatOverride = '') {
       if (!dateStr) return '-';
-      const parts = dateStr.split('-');
+      const iso = normalizeToISODate(dateStr);
+      const parts = iso.split('-');
       if (parts.length !== 3) return dateStr;
       let year = parseInt(parts[0], 10);
-      if (isNaN(year)) return dateStr;
-      if (year < 2400) year += 543;
-      return `${parts[2]}/${parts[1]}/${year}`;
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+      if (isNaN(year) || isNaN(month) || isNaN(day)) return dateStr;
+      const beYear = year < 2400 ? year + 543 : year;
+      const dd = String(day).padStart(2, '0');
+      const mm = String(month).padStart(2, '0');
+      const fmt = formatOverride || (appState && appState.settings && appState.settings.dateFormat) || 'dd/mm/yyyy';
+      if (fmt === 'dd/mm/yy') {
+        return `${dd}/${mm}/${String(beYear).slice(-2)}`;
+      }
+      if (fmt === 'thai_short') {
+        return `${day} ${THAI_MONTHS_SHORT[month - 1] || mm} ${beYear}`;
+      }
+      return `${dd}/${mm}/${beYear}`;
+    }
+
+    function updateDateHint(inputId, hintId) {
+      const inputEl = document.getElementById(inputId);
+      const hintEl = document.getElementById(hintId);
+      if (!inputEl || !hintEl) return;
+      if (!inputEl.value) {
+        hintEl.textContent = '';
+        return;
+      }
+      hintEl.textContent = `พ.ศ.: ${formatThaiDate(inputEl.value, 'dd/mm/yyyy')} (${formatThaiDate(inputEl.value, 'thai_short')})`;
     }
 
     function daysUntilExpiry(expStr) {
       if (!expStr) return null;
-      const parts = expStr.split('-');
+      const iso = normalizeToISODate(expStr);
+      const parts = iso.split('-');
       if (parts.length !== 3) return null;
       let year = parseInt(parts[0], 10);
       if (year > 2400) year -= 543;
@@ -1662,7 +1759,7 @@ function doPost(e) {
 
       if (expItems.length > 0) {
         alertHtmls.push(`
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl text-xs sm:text-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-2xl text-xs sm:text-sm">
             <div class="flex items-start sm:items-center gap-2.5">
               <i data-lucide="calendar-clock" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0"></i>
               <span><b>แจ้งเตือนวันหมดอายุ (${expItems.length} รายการ):</b> ${expItems.slice(0, 4).join(', ')}${expItems.length > 4 ? ' ...' : ''}</span>
@@ -1674,7 +1771,7 @@ function doPost(e) {
 
       if (outItems.length > 0) {
         alertHtmls.push(`
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-2xl text-xs sm:text-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-2xl text-xs sm:text-sm">
             <div class="flex items-start sm:items-center gap-2.5">
               <i data-lucide="package-x" class="w-5 h-5 text-red-600 shrink-0 mt-0.5 sm:mt-0"></i>
               <span><b>แจ้งเตือนหมดสต็อก (${outItems.length} รายการ):</b> ${outItems.slice(0, 4).join(', ')}${outItems.length > 4 ? ' ...' : ''}</span>
@@ -1962,6 +2059,8 @@ function doPost(e) {
       document.getElementById('rec-source').value = 'ห้องยา PCU';
       document.getElementById('rec-recorder').value = currentUser ? currentUser.name : '';
       document.getElementById('rec-note').value = '';
+      updateDateHint('rec-date', 'hint-rec-date');
+      updateDateHint('rec-exp', 'hint-rec-exp');
       openModal('modal-receive');
     }
 
@@ -2037,6 +2136,7 @@ function doPost(e) {
       document.getElementById('disp-target').value = 'พระอาพาธ';
       document.getElementById('disp-recorder').value = currentUser ? currentUser.name : '';
       document.getElementById('disp-note').value = '';
+      updateDateHint('disp-date', 'hint-disp-date');
       populateDispenseLots();
       openModal('modal-dispense');
     }
@@ -2188,6 +2288,7 @@ function doPost(e) {
         document.getElementById('new-item-initial-stock').classList.remove('hidden');
       }
 
+      updateDateHint('item-init-exp', 'hint-item-init-exp');
       toggleAssetFields();
       openModal('modal-item');
     }
@@ -2338,7 +2439,8 @@ function doPost(e) {
 
     function onLabelLotSelect() {
       const expVal = document.getElementById('lbl-lot-select').value;
-      document.getElementById('lbl-exp').value = expVal ? formatThaiDate(expVal) : '-';
+      const fmt = document.getElementById('lbl-date-format') ? document.getElementById('lbl-date-format').value : 'dd/mm/yyyy';
+      document.getElementById('lbl-exp').value = expVal ? formatThaiDate(expVal, fmt) : '-';
       updateLabelPreview();
     }
 
@@ -2380,7 +2482,7 @@ function doPost(e) {
              style="width:${dims.w}; min-height:${dims.h};">
           <div class="border-b border-slate-800 pb-1 mb-1 flex items-center justify-between gap-1">
             <span class="font-bold text-emerald-800 ${dims.small} leading-tight">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</span>
-            <span class="text-slate-500 ${dims.small} shrink-0">Exp: <b>${escapeHtml(data.exp)}</b></span>
+            <span class="text-slate-600 ${dims.small} shrink-0">หมดอายุ: <b>${escapeHtml(data.exp)}</b></span>
           </div>
           <div class="flex-1 space-y-0.5">
             <div class="font-bold text-slate-900 ${dims.title} leading-tight">${escapeHtml(data.drugName)}</div>
@@ -2469,7 +2571,7 @@ function doPost(e) {
           'แหล่งที่มา': 'ห้องยา PCU',
           'จำนวนรับเข้า': 50,
           'Lot': 'LOT-6912',
-          'Exp (YYYY-MM-DD)': '2028-12-31',
+          'Exp (dd/mm/yyyy พ.ศ.)': '31/12/2571',
           'ขั้นต่ำ': 10,
           'หมายเหตุ': 'ตัวอย่างรับเข้า'
         }
@@ -2499,7 +2601,7 @@ function doPost(e) {
             source: String(r['แหล่งที่มา'] || 'ห้องยา PCU').trim(),
             qty: parseInt(r['จำนวนรับเข้า'] || 0, 10) || 0,
             lotNo: String(r['Lot'] || `IMP-${Date.now().toString().slice(-4)}`).trim(),
-            exp: String(r['Exp (YYYY-MM-DD)'] || r['Exp'] || '').trim(),
+            exp: normalizeToISODate(r['Exp (dd/mm/yyyy พ.ศ.)'] || r['Exp (YYYY-MM-DD)'] || r['Exp'] || ''),
             minStock: parseInt(r['ขั้นต่ำ'] || 2, 10) || 2,
             note: String(r['หมายเหตุ'] || '').trim()
           })).filter(r => r.name && r.qty > 0);
@@ -2687,6 +2789,8 @@ function doPost(e) {
     // ==================== SETTINGS, USERS & GOOGLE SHEETS ====================
     function renderSettings() {
       document.getElementById('gs-url-input').value = (appState.settings && appState.settings.gsUrl) || DEFAULT_GS_URL;
+      const dfEl = document.getElementById('setting-date-format');
+      if (dfEl) dfEl.value = (appState.settings && appState.settings.dateFormat) || 'dd/mm/yyyy';
       const listEl = document.getElementById('user-list');
       listEl.innerHTML = appState.users.map((u, idx) => {
         const isVis = visiblePasswordIndices.has(idx);
@@ -2794,10 +2898,18 @@ function doPost(e) {
       showToast('บันทึก Google Sheets Web App URL เรียบร้อย', 'success');
     }
 
+    function saveDateFormatSetting() {
+      const fmt = document.getElementById('setting-date-format').value;
+      appState.settings.dateFormat = fmt;
+      saveState(true);
+      refreshActiveView();
+      showToast('อัปเดตรูปแบบการแสดงวันที่ทั้งระบบเรียบร้อย', 'success');
+    }
+
     async function syncGoogleSheets(mode = 'pull', silent = false) {
       const url = appState.settings && appState.settings.gsUrl;
       if (!url) {
-        if (!silent) showToast('ยังไม่ได้ตั้งค่า Google Sheets URL', 'warning');
+        if (!silent) showToast('ยังไม่ได้ตั้งค่า Google Sheets Web App URL', 'warning');
         return;
       }
 
