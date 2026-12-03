@@ -544,8 +544,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อยาที่แสดงบนฉลาก *</label>
-                <input type="text" id="lbl-drug-name" oninput="updateLabelPreview()" placeholder="ชื่อยา"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <textarea id="lbl-drug-name" rows="1" oninput="updateLabelPreview()" placeholder="ชื่อยา (กด Enter ขึ้นบรรทัดใหม่ได้)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้รับยา / พระอาพาธ (ไม่บังคับ)</label>
@@ -555,14 +555,20 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">สรรพคุณ / ข้อบ่งใช้</label>
-              <input type="text" id="lbl-indication" oninput="updateLabelPreview()" placeholder="เช่น บรรเทาปวด ลดไข้"
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-600">สรรพคุณ / ข้อบ่งใช้</label>
+                <span class="text-[11px] text-slate-400">กด Enter ขึ้นบรรทัดใหม่ / เคาะวรรคได้</span>
+              </div>
+              <textarea id="lbl-indication" rows="2" oninput="updateLabelPreview()" placeholder="เช่น บรรเทาปวด ลดไข้"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีรับประทาน / วิธีใช้ยา</label>
-              <textarea id="lbl-usage" rows="2" oninput="updateLabelPreview()" placeholder="เช่น รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชม. เมื่อมีอาการ"
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-600">วิธีรับประทาน / วิธีใช้ยา</label>
+                <span class="text-[11px] text-slate-400">กด Enter ขึ้นบรรทัดใหม่ / เคาะวรรคได้</span>
+              </div>
+              <textarea id="lbl-usage" rows="3" oninput="updateLabelPreview()" placeholder="เช่น รับประทานครั้งละ 1 เม็ด ทุก 4-6 ชม. เมื่อมีอาการ"
                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
             </div>
 
@@ -574,8 +580,83 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">คำเตือนเพิ่มเติม (ไม่บังคับ)</label>
-                <input type="text" id="lbl-warning" oninput="updateLabelPreview()" placeholder="เช่น ยานี้ทำให้ง่วงซึม"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
+                <textarea id="lbl-warning" rows="1" oninput="updateLabelPreview()" placeholder="เช่น ยานี้ทำให้ง่วงซึม"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500"></textarea>
+              </div>
+            </div>
+
+            <!-- Custom Font Size Controls per Field -->
+            <div class="bg-teal-50/60 p-3.5 rounded-xl border border-teal-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-teal-800 flex items-center gap-1.5">
+                  <i data-lucide="type" class="w-3.5 h-3.5"></i> ปรับขนาดตัวอักษรแต่ละส่วนเอง (หน่วย pt)
+                </span>
+                <button type="button" onclick="resetLabelFontSizes()"
+                  class="text-[11px] font-semibold text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded-lg transition">
+                  รีเซ็ตขนาดตั้งต้น
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ขนาดชื่อยา (pt)</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-size-drug', -0.5)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-size-drug" step="0.5" min="7" max="28" value="14.5" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-size-drug', 0.5)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ขนาดสรรพคุณยา (pt)</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-size-indication', -0.5)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-size-indication" step="0.5" min="7" max="24" value="13" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-size-indication', 0.5)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ขนาดวิธีกินยา (pt)</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-size-usage', -0.5)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-size-usage" step="0.5" min="7" max="24" value="12" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-size-usage', 0.5)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ขนาดวันหมดอายุ (pt)</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-size-exp', -0.5)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-size-exp" step="0.5" min="7" max="22" value="11.5" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-size-exp', 0.5)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ขนาดคำเตือน (pt)</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-size-warning', -0.5)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-size-warning" step="0.5" min="6" max="20" value="10" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-size-warning', 0.5)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ระยะห่างบรรทัด</label>
+                  <div class="flex items-center">
+                    <button type="button" onclick="stepFontSize('lbl-line-height', -0.05)" class="px-2 py-1.5 rounded-l-lg bg-white border border-r-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">-</button>
+                    <input type="number" id="lbl-line-height" step="0.05" min="1.0" max="2.0" value="1.25" oninput="onLabelSettingsChange()"
+                      class="w-full text-center py-1.5 border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                    <button type="button" onclick="stepFontSize('lbl-line-height', 0.05)" class="px-2 py-1.5 rounded-r-lg bg-white border border-l-0 border-slate-200 hover:bg-slate-100 font-bold text-slate-600">+</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -617,22 +698,11 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">เว้นหัวด้านบน รพ. (มม.)</label>
                   <input type="number" id="lbl-top-margin" min="0" max="35" value="9" oninput="onLabelSettingsChange()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-500" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดตัวอักษร</label>
-                  <select id="lbl-font-scale" onchange="onLabelSettingsChange()"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-brand-500">
-                    <option value="auto" selected>อัตโนมัติ (พอดีฉลาก)</option>
-                    <option value="0.9">เล็กลง (-10%)</option>
-                    <option value="1.0">มาตรฐาน (100%)</option>
-                    <option value="1.15">ใหญ่ขึ้น (+15%)</option>
-                    <option value="1.3">ใหญ่พิเศษ (+30%)</option>
-                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบวันที่บนฉลาก</label>
@@ -689,6 +759,9 @@
               <div class="bg-slate-100/80 p-6 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center overflow-x-auto">
                 <div id="lbl-live-preview"></div>
               </div>
+              <p id="lbl-overflow-warning" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl text-center">
+                ⚠️ ข้อความยาวเกินกรอบสติ๊กเกอร์เล็กน้อย แนะนำให้ลดขนาดตัวอักษรหรือปรับการขึ้นบรรทัดใหม่เพื่อให้พิมพ์ออกมาครบพอดีค่ะ
+              </p>
               <p class="text-[11px] text-slate-500 text-center">รองรับทั้งเครื่องพิมพ์สติ๊กเกอร์ม้วน (Zebra ZD230) และกระดาษสติ๊กเกอร์ A4 ทั่วไป</p>
             </div>
 
@@ -2553,19 +2626,59 @@ function doPost(e) {
     }
 
     // ==================== MEDICATION LABELS (พิมพ์ฉลากยา) ====================
+    const DEFAULT_LABEL_FONT_SIZES = {
+      drug: 14.5,
+      indication: 13,
+      usage: 12,
+      exp: 11.5,
+      warning: 10,
+      header: 9.5,
+      lineHeight: 1.25
+    };
+
+    function applyLabelFontSizesToInputs(sizes = {}) {
+      const s = { ...DEFAULT_LABEL_FONT_SIZES, ...sizes };
+      document.getElementById('lbl-size-drug').value = s.drug;
+      document.getElementById('lbl-size-indication').value = s.indication;
+      document.getElementById('lbl-size-usage').value = s.usage;
+      document.getElementById('lbl-size-exp').value = s.exp;
+      document.getElementById('lbl-size-warning').value = s.warning;
+      document.getElementById('lbl-line-height').value = s.lineHeight;
+    }
+
+    function stepFontSize(inputId, delta) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const min = parseFloat(el.min) || 6;
+      const max = parseFloat(el.max) || 30;
+      const cur = parseFloat(el.value) || 12;
+      const next = Math.max(min, Math.min(max, Math.round((cur + delta) * 100) / 100));
+      el.value = next;
+      onLabelSettingsChange();
+    }
+
+    function resetLabelFontSizes() {
+      applyLabelFontSizesToInputs(DEFAULT_LABEL_FONT_SIZES);
+      onLabelSettingsChange();
+      showToast('รีเซ็ตขนาดตัวอักษรเป็นค่าตั้งต้นแล้ว', 'info');
+    }
+
     function loadLabelPrefs() {
       try {
         const raw = localStorage.getItem(LABEL_PREFS_KEY);
-        if (!raw) return;
+        if (!raw) {
+          applyLabelFontSizesToInputs(DEFAULT_LABEL_FONT_SIZES);
+          return;
+        }
         const p = JSON.parse(raw);
         if (p.printerMode) document.getElementById('lbl-printer-mode').value = p.printerMode;
         if (p.size) document.getElementById('lbl-size').value = p.size;
         if (p.customW) document.getElementById('lbl-custom-w').value = p.customW;
         if (p.customH) document.getElementById('lbl-custom-h').value = p.customH;
         if (p.topMarginMm !== undefined) document.getElementById('lbl-top-margin').value = p.topMarginMm;
-        if (p.fontScale && document.getElementById('lbl-font-scale')) document.getElementById('lbl-font-scale').value = p.fontScale;
         if (p.hideHeader !== undefined) document.getElementById('lbl-hide-header').checked = p.hideHeader;
         if (p.hideBorder !== undefined) document.getElementById('lbl-hide-border').checked = p.hideBorder;
+        applyLabelFontSizesToInputs(p.fontSizes || DEFAULT_LABEL_FONT_SIZES);
         document.getElementById('lbl-custom-size-row').classList.toggle('hidden', p.size !== 'custom');
       } catch (e) {}
     }
@@ -2578,9 +2691,16 @@ function doPost(e) {
           customW: parseFloat(document.getElementById('lbl-custom-w').value) || 75,
           customH: parseFloat(document.getElementById('lbl-custom-h').value) || 60,
           topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
-          fontScale: document.getElementById('lbl-font-scale') ? document.getElementById('lbl-font-scale').value : 'auto',
           hideHeader: document.getElementById('lbl-hide-header').checked,
-          hideBorder: document.getElementById('lbl-hide-border').checked
+          hideBorder: document.getElementById('lbl-hide-border').checked,
+          fontSizes: {
+            drug: parseFloat(document.getElementById('lbl-size-drug').value) || DEFAULT_LABEL_FONT_SIZES.drug,
+            indication: parseFloat(document.getElementById('lbl-size-indication').value) || DEFAULT_LABEL_FONT_SIZES.indication,
+            usage: parseFloat(document.getElementById('lbl-size-usage').value) || DEFAULT_LABEL_FONT_SIZES.usage,
+            exp: parseFloat(document.getElementById('lbl-size-exp').value) || DEFAULT_LABEL_FONT_SIZES.exp,
+            warning: parseFloat(document.getElementById('lbl-size-warning').value) || DEFAULT_LABEL_FONT_SIZES.warning,
+            lineHeight: parseFloat(document.getElementById('lbl-line-height').value) || DEFAULT_LABEL_FONT_SIZES.lineHeight
+          }
         };
         localStorage.setItem(LABEL_PREFS_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -2603,6 +2723,183 @@ function doPost(e) {
       if (sel) {
         sel.value = itemId;
         onLabelItemSelect();
+      }
+    }
+
+    function renderLabelsView() {
+      loadLabelPrefs();
+      const sel = document.getElementById('lbl-item-select');
+      const drugItems = appState.items.filter(i => i.category === 'ยา' || i.category === 'เวชภัณฑ์มิใช่ยา');
+      const prevVal = sel.value;
+      sel.innerHTML = drugItems.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.category})</option>`).join('');
+      if (prevVal && drugItems.some(i => i.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      onLabelItemSelect();
+      renderLabelQueue();
+    }
+
+    function onLabelItemSelect() {
+      const itemId = document.getElementById('lbl-item-select').value;
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const lotSel = document.getElementById('lbl-lot-select');
+      const sortedLots = [...(item.lots || [])].sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
+      if (sortedLots.length === 0) {
+        lotSel.innerHTML = `<option value="">ไม่พบล็อตในคลัง</option>`;
+      } else {
+        lotSel.innerHTML = sortedLots.map(l => `<option value="${l.exp || ''}">Lot: ${escapeHtml(l.lotNo || '-')} | Exp: ${l.exp ? formatThaiDate(l.exp) : '-'} (เหลือ ${l.qty})</option>`).join('');
+      }
+
+      const saved = item.labelInfo || DEFAULT_DRUG_LABELS[item.name] || { indication: '', usage: '', warning: '' };
+      document.getElementById('lbl-drug-name').value = saved.customDrugName || item.name;
+      document.getElementById('lbl-indication').value = saved.indication || '';
+      document.getElementById('lbl-usage').value = saved.usage || '';
+      document.getElementById('lbl-warning').value = saved.warning || '';
+
+      if (saved.fontSizes) {
+        applyLabelFontSizesToInputs(saved.fontSizes);
+      } else {
+        loadLabelPrefs();
+      }
+      onLabelLotSelect();
+    }
+
+    function onLabelLotSelect() {
+      const expVal = document.getElementById('lbl-lot-select').value;
+      const fmt = document.getElementById('lbl-date-format') ? document.getElementById('lbl-date-format').value : 'dd/mm/yyyy';
+      document.getElementById('lbl-exp').value = expVal ? formatThaiDate(expVal, fmt) : '-';
+      updateLabelPreview();
+    }
+
+    function saveLabelDefaultsToItem() {
+      const itemId = document.getElementById('lbl-item-select').value;
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.labelInfo = {
+        customDrugName: document.getElementById('lbl-drug-name').value.trim(),
+        indication: document.getElementById('lbl-indication').value,
+        usage: document.getElementById('lbl-usage').value,
+        warning: document.getElementById('lbl-warning').value,
+        fontSizes: {
+          drug: parseFloat(document.getElementById('lbl-size-drug').value) || DEFAULT_LABEL_FONT_SIZES.drug,
+          indication: parseFloat(document.getElementById('lbl-size-indication').value) || DEFAULT_LABEL_FONT_SIZES.indication,
+          usage: parseFloat(document.getElementById('lbl-size-usage').value) || DEFAULT_LABEL_FONT_SIZES.usage,
+          exp: parseFloat(document.getElementById('lbl-size-exp').value) || DEFAULT_LABEL_FONT_SIZES.exp,
+          warning: parseFloat(document.getElementById('lbl-size-warning').value) || DEFAULT_LABEL_FONT_SIZES.warning,
+          lineHeight: parseFloat(document.getElementById('lbl-line-height').value) || DEFAULT_LABEL_FONT_SIZES.lineHeight
+        }
+      };
+      saveState(true);
+      showToast(`บันทึกข้อความและขนาดตัวอักษรของ ${item.name} เรียบร้อย`, 'success');
+    }
+
+    function getCurrentLabelData() {
+      const size = document.getElementById('lbl-size').value || '75x60';
+      const presets = {
+        '75x60': { w: 75, h: 60 },
+        '80x50': { w: 80, h: 50 },
+        '70x40': { w: 70, h: 40 },
+        '60x35': { w: 60, h: 35 }
+      };
+      let widthMm = 75, heightMm = 60;
+      if (size === 'custom') {
+        widthMm = Math.max(30, parseFloat(document.getElementById('lbl-custom-w').value) || 75);
+        heightMm = Math.max(20, parseFloat(document.getElementById('lbl-custom-h').value) || 60);
+      } else if (presets[size]) {
+        widthMm = presets[size].w;
+        heightMm = presets[size].h;
+      }
+
+      const drugNameRaw = document.getElementById('lbl-drug-name').value;
+      const indicationRaw = document.getElementById('lbl-indication').value;
+      const usageRaw = document.getElementById('lbl-usage').value;
+      const warningRaw = document.getElementById('lbl-warning').value;
+
+      return {
+        drugName: drugNameRaw.trim() ? drugNameRaw : '-',
+        patientName: document.getElementById('lbl-patient-name').value,
+        indication: indicationRaw.trim() ? indicationRaw : '-',
+        usage: usageRaw.trim() ? usageRaw : '-',
+        exp: document.getElementById('lbl-exp').value || '-',
+        warning: warningRaw.trim() ? warningRaw : '',
+        size,
+        widthMm,
+        heightMm,
+        topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
+        fontSizes: {
+          drug: parseFloat(document.getElementById('lbl-size-drug').value) || DEFAULT_LABEL_FONT_SIZES.drug,
+          indication: parseFloat(document.getElementById('lbl-size-indication').value) || DEFAULT_LABEL_FONT_SIZES.indication,
+          usage: parseFloat(document.getElementById('lbl-size-usage').value) || DEFAULT_LABEL_FONT_SIZES.usage,
+          exp: parseFloat(document.getElementById('lbl-size-exp').value) || DEFAULT_LABEL_FONT_SIZES.exp,
+          warning: parseFloat(document.getElementById('lbl-size-warning').value) || DEFAULT_LABEL_FONT_SIZES.warning,
+          lineHeight: parseFloat(document.getElementById('lbl-line-height').value) || DEFAULT_LABEL_FONT_SIZES.lineHeight
+        },
+        printerMode: document.getElementById('lbl-printer-mode').value || 'thermal',
+        hideHeader: document.getElementById('lbl-hide-header').checked,
+        hideBorder: document.getElementById('lbl-hide-border').checked,
+        copies: Math.max(1, parseInt(document.getElementById('lbl-copies').value, 10) || 1)
+      };
+    }
+
+    function buildStickerHtml(data, forPrint = false) {
+      const fs = { ...DEFAULT_LABEL_FONT_SIZES, ...(data.fontSizes || {}) };
+      const lh = fs.lineHeight || 1.25;
+      const headerPt = (9.5).toFixed(1);
+      const titlePt = Number(fs.drug).toFixed(1);
+      const indicationPt = Number(fs.indication).toFixed(1);
+      const usagePt = Number(fs.usage).toFixed(1);
+      const bodyPt = Number(fs.usage).toFixed(1);
+      const expPt = Number(fs.exp).toFixed(1);
+      const warnPt = Number(fs.warning).toFixed(1);
+
+      const borderClass = forPrint
+        ? `sticker-card-print ${data.hideBorder ? 'no-border' : 'with-border'}`
+        : `rounded-lg shadow-md border ${data.hideBorder ? 'border-slate-300' : 'border-slate-700'}`;
+
+      const topSpacerHtml = data.topMarginMm > 0
+        ? (forPrint
+          ? `<div style="height:${data.topMarginMm}mm; flex-shrink:0;"></div>`
+          : `<div style="height:${data.topMarginMm}mm; flex-shrink:0;" class="bg-amber-50/90 border-b border-dashed border-amber-300 flex items-center justify-center text-[10px] font-semibold text-amber-800">พื้นที่เว้นหัว รพ. (${data.topMarginMm} มม.)</div>`)
+        : '';
+
+      const headerHtml = !data.hideHeader
+        ? `<div class="font-bold" style="font-size:${headerPt}pt; line-height:1.2; padding-bottom:0.8mm; margin-bottom:0.8mm; border-bottom:1.5px solid #000000;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</div>`
+        : '';
+
+      return `
+        <div class="${borderClass} flex flex-col overflow-hidden bg-white text-black"
+          style="width:${data.widthMm}mm; height:${data.heightMm}mm; box-sizing:border-box;">
+          ${topSpacerHtml}
+          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:1.5mm 3mm 2.2mm 3mm;">
+            ${headerHtml}
+            <div class="lbl-body-container flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.0mm; padding-top:0.3mm;">
+              <div class="font-bold" style="font-size:${titlePt}pt; line-height:${lh};"><span style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.drugName)}</span></div>
+              ${data.patientName && data.patientName.trim() ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:${lh};"><b class="font-bold">ผู้รับยา:</b> <span style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.patientName)}</span></div>` : ''}
+              <div class="font-semibold" style="font-size:${indicationPt}pt; line-height:${lh};"><b class="font-bold">สรรพคุณ:</b> <span style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.indication)}</span></div>
+              <div class="font-semibold" style="font-size:${usagePt}pt; line-height:${lh};"><b class="font-bold">วิธีใช้:</b> <span style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.usage)}</span></div>
+            </div>
+            <div style="margin-top:0.8mm;">
+              <div class="font-bold text-right" style="font-size:${expPt}pt; line-height:1.2; letter-spacing:0.15px; padding-bottom:0.6mm;"><span style="white-space:pre-wrap;">หมดอายุ: ${escapeHtml(data.exp)}</span></div>
+              ${data.warning ? `<div class="font-bold" style="padding-top:0.8mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:${lh};">คำเตือน: <span style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.warning)}</span></div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLabelPreview() {
+      const data = getCurrentLabelData();
+      document.getElementById('lbl-size-badge').textContent = `${data.widthMm} x ${data.heightMm} มม. (เว้นบน ${data.topMarginMm} มม.)`;
+      const previewEl = document.getElementById('lbl-live-preview');
+      previewEl.innerHTML = buildStickerHtml(data, false);
+
+      const warnEl = document.getElementById('lbl-overflow-warning');
+      const bodyBox = previewEl.querySelector('.lbl-body-container');
+      if (warnEl && bodyBox) {
+        const isOverflow = bodyBox.scrollHeight > bodyBox.clientHeight + 2;
+        warnEl.classList.toggle('hidden', !isOverflow);
       }
     }
 
