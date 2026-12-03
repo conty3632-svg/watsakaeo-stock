@@ -504,7 +504,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-800">สร้างและพิมพ์สติ๊กเกอร์ฉลากยา</h1>
-            <p class="text-xs sm:text-sm text-slate-500">รองรับเครื่องพิมพ์สติ๊กเกอร์ม้วน (Zebra ZD230) กำหนดขนาดได้อิสระ และพิมพ์ลงกระดาษสติ๊กเกอร์ A4</p>
+            <p class="text-xs sm:text-sm text-slate-500">ปรับขนาดตัวอักษรแต่ละส่วนได้เอง เคาะบรรทัดและเว้นวรรคตามต้องการ รองรับ Zebra ZD230 และกระดาษ A4</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="printLabels('single')"
@@ -2778,7 +2778,7 @@ function doPost(e) {
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
       item.labelInfo = {
-        customDrugName: document.getElementById('lbl-drug-name').value.trim(),
+        customDrugName: document.getElementById('lbl-drug-name').value,
         indication: document.getElementById('lbl-indication').value,
         usage: document.getElementById('lbl-usage').value,
         warning: document.getElementById('lbl-warning').value,
@@ -2903,165 +2903,11 @@ function doPost(e) {
       }
     }
 
-    function renderLabelsView() {
-      loadLabelPrefs();
-      const sel = document.getElementById('lbl-item-select');
-      const drugItems = appState.items.filter(i => i.category === 'ยา' || i.category === 'เวชภัณฑ์มิใช่ยา');
-      const prevVal = sel.value;
-      sel.innerHTML = drugItems.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.category})</option>`).join('');
-      if (prevVal && drugItems.some(i => i.id === prevVal)) {
-        sel.value = prevVal;
-      }
-      onLabelItemSelect();
-      renderLabelQueue();
-    }
-
-    function onLabelItemSelect() {
-      const itemId = document.getElementById('lbl-item-select').value;
-      const item = appState.items.find(i => i.id === itemId);
-      if (!item) return;
-
-      const lotSel = document.getElementById('lbl-lot-select');
-      const sortedLots = [...(item.lots || [])].sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'));
-      if (sortedLots.length === 0) {
-        lotSel.innerHTML = `<option value="">ไม่พบล็อตในคลัง</option>`;
-      } else {
-        lotSel.innerHTML = sortedLots.map(l => `<option value="${l.exp || ''}">Lot: ${escapeHtml(l.lotNo || '-')} | Exp: ${l.exp ? formatThaiDate(l.exp) : '-'} (เหลือ ${l.qty})</option>`).join('');
-      }
-
-      const saved = item.labelInfo || DEFAULT_DRUG_LABELS[item.name] || { indication: '', usage: '', warning: '' };
-      document.getElementById('lbl-drug-name').value = item.name;
-      document.getElementById('lbl-indication').value = saved.indication || '';
-      document.getElementById('lbl-usage').value = saved.usage || '';
-      document.getElementById('lbl-warning').value = saved.warning || '';
-      onLabelLotSelect();
-    }
-
-    function onLabelLotSelect() {
-      const expVal = document.getElementById('lbl-lot-select').value;
-      const fmt = document.getElementById('lbl-date-format') ? document.getElementById('lbl-date-format').value : 'dd/mm/yyyy';
-      document.getElementById('lbl-exp').value = expVal ? formatThaiDate(expVal, fmt) : '-';
-      updateLabelPreview();
-    }
-
-    function saveLabelDefaultsToItem() {
-      const itemId = document.getElementById('lbl-item-select').value;
-      const item = appState.items.find(i => i.id === itemId);
-      if (!item) return;
-      item.labelInfo = {
-        indication: document.getElementById('lbl-indication').value.trim(),
-        usage: document.getElementById('lbl-usage').value.trim(),
-        warning: document.getElementById('lbl-warning').value.trim()
-      };
-      saveState(true);
-      showToast(`บันทึกข้อมูลฉลากเริ่มต้นของ ${item.name} เรียบร้อย`, 'success');
-    }
-
-    function getCurrentLabelData() {
-      const size = document.getElementById('lbl-size').value || '75x60';
-      const presets = {
-        '75x60': { w: 75, h: 60 },
-        '80x50': { w: 80, h: 50 },
-        '70x40': { w: 70, h: 40 },
-        '60x35': { w: 60, h: 35 }
-      };
-      let widthMm = 75, heightMm = 60;
-      if (size === 'custom') {
-        widthMm = Math.max(30, parseFloat(document.getElementById('lbl-custom-w').value) || 75);
-        heightMm = Math.max(20, parseFloat(document.getElementById('lbl-custom-h').value) || 60);
-      } else if (presets[size]) {
-        widthMm = presets[size].w;
-        heightMm = presets[size].h;
-      }
-
-      return {
-        drugName: document.getElementById('lbl-drug-name').value.trim() || '-',
-        patientName: document.getElementById('lbl-patient-name').value.trim(),
-        indication: document.getElementById('lbl-indication').value.trim() || '-',
-        usage: document.getElementById('lbl-usage').value.trim() || '-',
-        exp: document.getElementById('lbl-exp').value.trim() || '-',
-        warning: document.getElementById('lbl-warning').value.trim(),
-        size,
-        widthMm,
-        heightMm,
-        topMarginMm: Math.max(0, parseFloat(document.getElementById('lbl-top-margin').value) || 0),
-        fontScale: document.getElementById('lbl-font-scale') ? document.getElementById('lbl-font-scale').value : 'auto',
-        printerMode: document.getElementById('lbl-printer-mode').value || 'thermal',
-        hideHeader: document.getElementById('lbl-hide-header').checked,
-        hideBorder: document.getElementById('lbl-hide-border').checked,
-        copies: Math.max(1, parseInt(document.getElementById('lbl-copies').value, 10) || 1)
-      };
-    }
-
-    function buildStickerHtml(data, forPrint = false) {
-      // คำนวณขนาดตัวอักษรให้พอดีกับพื้นที่ฉลากจริง (ทั้งขนาดสติ๊กเกอร์และความยาวข้อความ)
-      const usableH = Math.max(18, data.heightMm - data.topMarginMm);
-      const areaFactor = Math.min(data.widthMm / 75, usableH / 48);
-      const totalChars = (data.drugName || '').length + (data.indication || '').length + (data.usage || '').length + (data.patientName || '').length + (data.warning || '').length;
-
-      let autoScale = Math.max(0.68, Math.min(1.18, areaFactor));
-      if (totalChars > 170) autoScale *= 0.80;
-      else if (totalChars > 130) autoScale *= 0.88;
-      else if (totalChars > 95) autoScale *= 0.95;
-      else if (totalChars < 60 && usableH >= 42) autoScale *= 1.08;
-
-      const userScale = data.fontScale && data.fontScale !== 'auto' ? parseFloat(data.fontScale) : 1;
-      const finalScale = data.fontScale && data.fontScale !== 'auto' ? Math.max(0.65, areaFactor * userScale) : autoScale;
-
-      const headerPt = (9.8 * finalScale).toFixed(1);
-      const expPt = (11.5 * finalScale).toFixed(1);
-      const titlePt = (14.5 * finalScale).toFixed(1);
-      const indicationPt = (13.2 * finalScale).toFixed(1);
-      const bodyPt = (11.5 * finalScale).toFixed(1);
-      const usagePt = (12.2 * finalScale).toFixed(1);
-      const warnPt = (10.0 * finalScale).toFixed(1);
-
-      const borderClass = forPrint
-        ? `sticker-card-print ${data.hideBorder ? 'no-border' : 'with-border'}`
-        : `rounded-lg shadow-md border ${data.hideBorder ? 'border-slate-300' : 'border-slate-700'}`;
-
-      const topSpacerHtml = data.topMarginMm > 0
-        ? (forPrint
-          ? `<div style="height:${data.topMarginMm}mm; flex-shrink:0;"></div>`
-          : `<div style="height:${data.topMarginMm}mm; flex-shrink:0;" class="bg-amber-50/90 border-b border-dashed border-amber-300 flex items-center justify-center text-[10px] font-semibold text-amber-800">พื้นที่เว้นหัว รพ. (${data.topMarginMm} มม.)</div>`)
-        : '';
-
-      const headerHtml = !data.hideHeader
-        ? `<div class="font-bold" style="font-size:${headerPt}pt; line-height:1.2; padding-bottom:0.8mm; margin-bottom:0.8mm; border-bottom:1.5px solid #000000;">กุฏิชีวาภิบาล วัดสระแก้วปทุมทอง</div>`
-        : '';
-
-      return `
-        <div class="${borderClass} flex flex-col overflow-hidden bg-white text-black"
-          style="width:${data.widthMm}mm; height:${data.heightMm}mm; box-sizing:border-box;">
-          ${topSpacerHtml}
-          <div class="flex-1 flex flex-col justify-between overflow-hidden" style="padding:1.5mm 3mm 2.2mm 3mm;">
-            ${headerHtml}
-            <div class="flex-1 flex flex-col justify-start overflow-hidden" style="gap:1.0mm; padding-top:0.3mm;">
-              <div class="font-bold" style="font-size:${titlePt}pt; line-height:1.18;">${escapeHtml(data.drugName)}</div>
-              ${data.patientName ? `<div class="font-semibold" style="font-size:${bodyPt}pt; line-height:1.25;"><b class="font-bold">ผู้รับยา:</b> ${escapeHtml(data.patientName)}</div>` : ''}
-              <div class="font-semibold" style="font-size:${indicationPt}pt; line-height:1.24;"><b class="font-bold">สรรพคุณ:</b> ${escapeHtml(data.indication)}</div>
-              <div class="font-semibold" style="font-size:${usagePt}pt; line-height:1.26;"><b class="font-bold">วิธีใช้:</b> ${escapeHtml(data.usage)}</div>
-            </div>
-            <div style="margin-top:0.8mm;">
-              <div class="font-bold text-right" style="font-size:${expPt}pt; line-height:1.2; letter-spacing:0.15px; padding-bottom:0.6mm;">หมดอายุ: ${escapeHtml(data.exp)}</div>
-              ${data.warning ? `<div class="font-bold" style="padding-top:0.8mm; border-top:1px dashed #333333; font-size:${warnPt}pt; line-height:1.22;">คำเตือน: ${escapeHtml(data.warning)}</div>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function updateLabelPreview() {
-      const data = getCurrentLabelData();
-      document.getElementById('lbl-size-badge').textContent = `${data.widthMm} x ${data.heightMm} มม. (เว้นบน ${data.topMarginMm} มม.)`;
-      document.getElementById('lbl-live-preview').innerHTML = buildStickerHtml(data, false);
-    }
-
     function addLabelToQueue() {
       const data = getCurrentLabelData();
       labelQueue.push(data);
       renderLabelQueue();
-      showToast(`เพิ่มฉลาก "${data.drugName}" (${data.copies} ดวง) ลงคิวพิมพ์แล้ว`, 'success');
+      showToast(`เพิ่มฉลาก "${data.drugName.trim()}" (${data.copies} ดวง) ลงคิวพิมพ์แล้ว`, 'success');
     }
 
     function clearLabelQueue() {
@@ -3085,7 +2931,7 @@ function doPost(e) {
       listEl.innerHTML = labelQueue.map((item, idx) => `
         <div class="p-3 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <p class="font-bold text-slate-800 truncate">${escapeHtml(item.drugName)} <span class="text-brand-600">(${item.copies} ดวง)</span></p>
+            <p class="font-bold text-slate-800 truncate">${escapeHtml(item.drugName.trim())} <span class="text-brand-600">(${item.copies} ดวง)</span></p>
             <p class="text-slate-500 truncate">หมดอายุ: ${escapeHtml(item.exp)} • ขนาด ${item.widthMm}x${item.heightMm} มม. (เว้นบน ${item.topMarginMm} มม.)</p>
           </div>
           <button onclick="removeLabelFromQueue(${idx})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold shrink-0">ลบ</button>
